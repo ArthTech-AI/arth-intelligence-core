@@ -1,0 +1,6 @@
+{"type":"session_meta","payload":{"id":"codex-sess-001","cwd":"/home/dev/codex-project","model_provider":"openai","model":"codex-1","start_time":"2026-02-16T15:00:00.000Z"}}
+{"type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"command\":\"ls -la\"}"}}
+{"type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"command\":\"cat package.json\"}"}}
+{"type":"response_item","payload":{"type":"function_call","name":"workspace-write","arguments":"{\"path\":\"src/index.ts\",\"content\":\"export const hello = 42;\"}"}}
+{"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":8500,"output_tokens":2200,"reasoning_tokens":500}}}}
+{"type":"event_msg","payload":{"type":"task_complete","info":{"status":"completed"}}}

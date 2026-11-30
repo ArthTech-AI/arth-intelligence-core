@@ -1,0 +1,27 @@
+Arth Intelligence
+Copyright 2026 Arth AI Consulting Services LLC
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes third-party material, listed below with its original
+copyright notice and licence.
+
+------------------------------------------------------------------------------
+1. OpenTelemetry protocol definitions
+------------------------------------------------------------------------------
+
+Source:   https://github.com/open-telemetry/opentelemetry-proto
+Version:  v1.5.0
+License:  Apache License, Version 2.0 (same text as LICENSE)
+Paths:    packages/engine/protos/opentelemetry/** (unmodified)
+
+Copyright 2019, OpenTelemetry Authors
+
+------------------------------------------------------------------------------
+Not included
+------------------------------------------------------------------------------
+
+The Claude Agent SDK (@anthropic-ai/claude-agent-sdk) is proprietary software
+and is not part of this product: it is not in this source tree and not in the
+public container images. The code path that uses it is in the commercial ee/
+directory, which is not published.

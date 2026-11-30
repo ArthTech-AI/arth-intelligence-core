@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "bundle": "prime@arthai",
+    "version": "1.0.127",
+    "command": "implement",
+    "mode": "--no-redteam",
+    "source": "~/.claude/plugins/cache/arthai/prime/1.0.127/commands/implement.md",
+    "capturedAt": "2026-05-09",
+    "captureMethod": "frontmatter-extraction"
+  },
+  "name": "implement",
+  "description": "Spin up an implementation team from a plan. Usage: /implement <feature-name> [--frontend-only] [--backend-only] [--no-redteam] [--redteam-once] [--redteam-strict] [--phase] [--phases] [--all-phases]",
+  "verifier-hints": "{\"input\":[\".claude/plans/{feature}.md\"],\"output\":[\"changed-files\"],\"checks\":[\"artifact-in-diff\"]}",
+  "priority": 50,
+  "trigger": "implement|build from plan|start building|execute plan|let.s code|ready to build|start coding",
+  "flags": [
+    { "name": "--frontend-only", "type": "boolean", "description": "Force frontend-only" },
+    { "name": "--backend-only", "type": "boolean", "description": "Force backend-only" },
+    { "name": "--no-redteam", "type": "boolean", "description": "Skip red team entirely (Fast mode — build only)" },
+    { "name": "--redteam-once", "type": "boolean", "description": "Run red team once at end only (Guarded mode)" },
+    { "name": "--redteam-strict", "type": "boolean", "description": "Block on any unresolved HIGH finding" },
+    { "name": "--phase", "type": "text", "description": "Execute only phase N" },
+    { "name": "--phases", "type": "text", "description": "Execute phases N-M" },
+    { "name": "--all-phases", "type": "boolean", "description": "Execute all remaining phases" }
+  ],
+  "mode": "--no-redteam",
+  "mode_description": "Build only mode. No security red team. Fastest implement mode.",
+  "non_interactive": {
+    "env_var": "CLAUDE_AUTOPILOT=1",
+    "required_args": ["feature-name", "red-team-flag (--no-redteam|--redteam-once|--redteam-strict)"],
+    "notes": "Skills suppress AskUserQuestion when CLAUDE_AUTOPILOT=1. Use onElicitation callback for any remaining prompts."
+  }
+}

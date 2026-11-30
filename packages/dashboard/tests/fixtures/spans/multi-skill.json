@@ -1,0 +1,195 @@
+[
+  {
+    "spanId": "ms-001",
+    "traceId": "trace-ms-001",
+    "parentSpanId": null,
+    "seq": 1,
+    "name": "session.start",
+    "eventType": "session.start",
+    "agentName": null,
+    "agentCostTier": null,
+    "taskSubject": null,
+    "durationMs": 1440000,
+    "startNs": "1700000000000000000",
+    "endNs": "1700001440000000000",
+    "attributes": {
+      "session.id": "ms-session-001",
+      "skill.name": "planning"
+    }
+  },
+  {
+    "spanId": "ms-002",
+    "traceId": "trace-ms-001",
+    "parentSpanId": "ms-001",
+    "seq": 2,
+    "name": "user.prompt",
+    "eventType": "user.prompt",
+    "agentName": "claude-code",
+    "agentCostTier": "high",
+    "taskSubject": null,
+    "durationMs": 100,
+    "startNs": "1700000000100000000",
+    "endNs": "1700000000200000000",
+    "attributes": {
+      "session.id": "ms-session-001",
+      "skill.name": "planning",
+      "user.prompt_teaser": "Build me a dashboard for my metrics",
+      "user.prompt_full": "Build me a real-time dashboard for tracking engineering velocity metrics"
+    }
+  },
+  {
+    "spanId": "ms-003",
+    "traceId": "trace-ms-001",
+    "parentSpanId": "ms-001",
+    "seq": 3,
+    "name": "agent.start",
+    "eventType": null,
+    "agentName": "claude-code",
+    "agentCostTier": "high",
+    "taskSubject": "plan feature",
+    "durationMs": 300000,
+    "startNs": "1700000001000000000",
+    "endNs": "1700000301000000000",
+    "attributes": {
+      "session.id": "ms-session-001",
+      "skill.name": "planning",
+      "agent.name": "claude-code"
+    }
+  },
+  {
+    "spanId": "ms-004",
+    "traceId": "trace-ms-001",
+    "parentSpanId": "ms-003",
+    "seq": 4,
+    "name": "tool.use",
+    "eventType": null,
+    "agentName": "claude-code",
+    "agentCostTier": "high",
+    "taskSubject": null,
+    "durationMs": 2000,
+    "startNs": "1700000010000000000",
+    "endNs": "1700000012000000000",
+    "attributes": {
+      "session.id": "ms-session-001",
+      "skill.name": "planning",
+      "tool.name": "read_file",
+      "tool.success": true
+    }
+  },
+  {
+    "spanId": "ms-010",
+    "traceId": "trace-ms-001",
+    "parentSpanId": "ms-001",
+    "seq": 10,
+    "name": "agent.start",
+    "eventType": null,
+    "agentName": "claude-code",
+    "agentCostTier": "high",
+    "taskSubject": "implement feature",
+    "durationMs": 900000,
+    "startNs": "1700000310000000000",
+    "endNs": "1700001210000000000",
+    "attributes": {
+      "session.id": "ms-session-001",
+      "skill.name": "implement",
+      "agent.name": "claude-code"
+    }
+  },
+  {
+    "spanId": "ms-011",
+    "traceId": "trace-ms-001",
+    "parentSpanId": "ms-010",
+    "seq": 11,
+    "name": "tool.use",
+    "eventType": null,
+    "agentName": "claude-code",
+    "agentCostTier": "high",
+    "taskSubject": null,
+    "durationMs": 1500,
+    "startNs": "1700000320000000000",
+    "endNs": "1700000321500000000",
+    "attributes": {
+      "session.id": "ms-session-001",
+      "skill.name": "implement",
+      "tool.name": "write_file",
+      "tool.success": true
+    }
+  },
+  {
+    "spanId": "ms-012",
+    "traceId": "trace-ms-001",
+    "parentSpanId": "ms-010",
+    "seq": 12,
+    "name": "tool.fail",
+    "eventType": null,
+    "agentName": "claude-code",
+    "agentCostTier": "high",
+    "taskSubject": null,
+    "durationMs": 500,
+    "startNs": "1700000350000000000",
+    "endNs": "1700000350500000000",
+    "attributes": {
+      "session.id": "ms-session-001",
+      "skill.name": "implement",
+      "tool.name": "bash",
+      "tool.success": false,
+      "error": "Command failed: exit 1"
+    }
+  },
+  {
+    "spanId": "ms-020",
+    "traceId": "trace-ms-001",
+    "parentSpanId": "ms-001",
+    "seq": 20,
+    "name": "agent.start",
+    "eventType": null,
+    "agentName": "claude-code",
+    "agentCostTier": "medium",
+    "taskSubject": "run QA",
+    "durationMs": 200000,
+    "startNs": "1700001220000000000",
+    "endNs": "1700001420000000000",
+    "attributes": {
+      "session.id": "ms-session-001",
+      "skill.name": "qa",
+      "agent.name": "claude-code"
+    }
+  },
+  {
+    "spanId": "ms-021",
+    "traceId": "trace-ms-001",
+    "parentSpanId": "ms-020",
+    "seq": 21,
+    "name": "tool.use",
+    "eventType": null,
+    "agentName": "claude-code",
+    "agentCostTier": "medium",
+    "taskSubject": null,
+    "durationMs": 15000,
+    "startNs": "1700001230000000000",
+    "endNs": "1700001245000000000",
+    "attributes": {
+      "session.id": "ms-session-001",
+      "skill.name": "qa",
+      "tool.name": "bash",
+      "tool.success": true
+    }
+  },
+  {
+    "spanId": "ms-099",
+    "traceId": "trace-ms-001",
+    "parentSpanId": "ms-001",
+    "seq": 99,
+    "name": "session.end",
+    "eventType": "session.end",
+    "agentName": null,
+    "agentCostTier": null,
+    "taskSubject": null,
+    "durationMs": 50,
+    "startNs": "1700001439950000000",
+    "endNs": "1700001440000000000",
+    "attributes": {
+      "session.id": "ms-session-001"
+    }
+  }
+]

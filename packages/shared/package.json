@@ -1,0 +1,67 @@
+{
+  "name": "@arth/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.js"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "import": "./dist/config.js"
+    },
+    "./constants": {
+      "types": "./dist/constants.d.ts",
+      "import": "./dist/constants.js"
+    },
+    "./cc-builtins": {
+      "types": "./dist/cc-builtins.d.ts",
+      "import": "./dist/cc-builtins.js"
+    },
+    "./owner-registry": {
+      "types": "./dist/owner-registry.d.ts",
+      "import": "./dist/owner-registry.js"
+    },
+    "./local-only": {
+      "types": "./dist/local-only.d.ts",
+      "import": "./dist/local-only.js"
+    },
+    "./host-guard": {
+      "types": "./dist/host-guard.d.ts",
+      "import": "./dist/host-guard.js"
+    },
+    "./edition": {
+      "types": "./dist/edition.d.ts",
+      "import": "./dist/edition.js"
+    },
+    "./findings": {
+      "types": "./dist/findings.d.ts",
+      "import": "./dist/findings.js"
+    },
+    "./model-rates": {
+      "types": "./dist/model-rates.d.ts",
+      "import": "./dist/model-rates.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "tsup": "^8.4.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0",
+    "@types/node": "^22.0.0"
+  }
+}

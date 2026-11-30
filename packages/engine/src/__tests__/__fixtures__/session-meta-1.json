@@ -1,0 +1,16 @@
+{
+  "session_id": "abc-session-001",
+  "project_path": "/home/dev/my-project",
+  "start_time": "2026-02-16T22:00:15.957Z",
+  "duration_minutes": 45,
+  "input_tokens": 12500,
+  "output_tokens": 3008,
+  "tool_counts": { "Bash": 14, "Read": 5, "Edit": 2 },
+  "languages": { "TypeScript": 8, "YAML": 3 },
+  "git_commits": 2,
+  "git_pushes": 1,
+  "tool_errors": 3,
+  "lines_added": 145,
+  "lines_removed": 24,
+  "files_modified": 6
+}

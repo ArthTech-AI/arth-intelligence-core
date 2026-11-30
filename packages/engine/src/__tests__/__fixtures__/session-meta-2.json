@@ -1,0 +1,16 @@
+{
+  "session_id": "abc-session-002",
+  "project_path": "/home/dev/other-project",
+  "start_time": "2026-02-17T10:30:00.000Z",
+  "duration_minutes": 10,
+  "input_tokens": 500,
+  "output_tokens": 200,
+  "tool_counts": { "Read": 2 },
+  "languages": { "Python": 1 },
+  "git_commits": 0,
+  "git_pushes": 0,
+  "tool_errors": 0,
+  "lines_added": 0,
+  "lines_removed": 0,
+  "files_modified": 0
+}

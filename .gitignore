@@ -1,0 +1,73 @@
+node_modules/
+dist/
+.next/
+.turbo/
+*.tsbuildinfo
+.env
+.env.local
+.DS_Store
+*.db
+*.db-journal
+# BEGIN clade-generated
+# clade-generated
+.cursor/rules/architect.mdc
+.cursor/rules/code-reviewer.mdc
+.cursor/rules/design-studio:create.mdc
+.cursor/rules/design-studio:critique.mdc
+.cursor/rules/design-studio-think.mdc
+.cursor/rules/explore-light.mdc
+.cursor/rules/frontend.mdc
+.cursor/rules/gtm-expert.mdc
+.cursor/rules/ops.mdc
+.cursor/rules/product-manager.mdc
+.cursor/rules/python-backend.mdc
+.cursor/rules/qa-baseline-updater.mdc
+.cursor/rules/qa-challenger.mdc
+.cursor/rules/qa-domain.mdc
+.cursor/rules/qa-e2e.mdc
+.cursor/rules/qa-test-promoter.mdc
+.cursor/rules/qa.mdc
+.cursor/rules/sre.mdc
+.cursor/rules/explore-workflow.mdc
+.cursor/rules/autopilot-workflow.mdc
+.cursor/rules/ci-fix-workflow.mdc
+.cursor/rules/discord-ops-workflow.mdc
+.cursor/rules/implement-workflow.mdc
+.cursor/rules/issue-workflow.mdc
+.cursor/rules/planning-workflow.mdc
+.cursor/rules/pr-workflow.mdc
+.cursor/rules/qa-workflow.mdc
+.cursor/rules/qa-incident-workflow.mdc
+.cursor/rules/qa-learn-workflow.mdc
+.cursor/rules/restart-workflow.mdc
+.cursor/rules/scan-workflow.mdc
+.cursor/rules/sre-workflow.mdc
+.cursor/rules/superpowers-workflow.mdc
+.cursor/rules/sync-workflow.mdc
+.cursor/rules/onboard-workflow.mdc
+.cursor/rules/triage-router.mdc
+.cursor/rules/session-bootstrap.mdc
+.cursor/rules/pre-bash-guard.mdc
+.cursor/rules/pre-task-context.mdc
+.cursor/rules/pre-edit-guard.mdc
+.cursor/rules/post-test-summary.mdc
+.cursor/rules/post-edit-lint.mdc
+.cursor/rules/post-deploy-health.mdc
+AGENTS.md
+# END clade-generated
+
+
+# >>> claude-agents managed (DO NOT EDIT THIS BLOCK) >>>
+.claude/.toolkit-last-seen-sha
+.claude/.toolkit-setup-done
+.claude/.claude-agents.conf
+# <<< claude-agents managed <<<
+
+# Playwright output (do not commit)
+test-results/
+playwright-report/
+
+# ee-seams: generated build-time overlay (apply-ee-overlay.mjs regenerates both)
+packages/dashboard/.ee/
+packages/dashboard/app/(ee)/
+dist-cli/

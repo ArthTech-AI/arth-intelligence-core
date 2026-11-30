@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "kind": "system",
+    "hook_event_name": "UserPromptSubmit",
+    "source": "SDK UserPromptSubmit hook — fires when user submits a prompt",
+    "capturedAt": "2026-05-10",
+    "captureMethod": "type-schema from sdk.d.ts + live session observation",
+    "notes": "UserPromptSubmit fires each time a user message is submitted to the SDK. In orchestrate context, the initial goal prompt and any injected instructions fire this hook. The triage-router skill hook also fires on this event. Parser classifies outputs from system hooks (triage-router, session-start) as kind='system'."
+  },
+  "payload": {
+    "session_id": "5aaeb6ae-b74c-4d05-a296-d7d848b85800",
+    "transcript_path": "~/.claude/projects/<hash>/sessions/<uuid>.jsonl",
+    "cwd": "/path/to/project",
+    "permission_mode": "acceptEdits",
+    "effort": {
+      "level": "high"
+    },
+    "hook_event_name": "UserPromptSubmit",
+    "prompt": "The user's submitted prompt text or injected instruction"
+  },
+  "type_contract": {
+    "prompt": "string — the raw user prompt text submitted to Claude"
+  },
+  "classification": {
+    "kind": "system",
+    "parser_behavior": "System hook output from UserPromptSubmit (e.g. triage-router classification) is tagged kind='system' and not surfaced in the main narration timeline.",
+    "orchestrate_use": "Orchestrate uses this hook to capture injected instructions (via run/:id/inject endpoint). Each injected message fires a UserPromptSubmit hook. The runner records a run_narration{kind:'inject_ack'} entry when it detects an ARTH_INJECT marker in the prompt."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "bundle": "prime@arthai",
+    "version": "1.0.127",
+    "command": "review-pr",
+    "mode": "default",
+    "source": "~/.claude/plugins/cache/arthai/prime/1.0.127/commands/review-pr.md",
+    "capturedAt": "2026-05-09",
+    "captureMethod": "frontmatter-extraction"
+  },
+  "name": "review-pr",
+  "description": "Differentiated PR review — bug fix vs feature. Scope compliance, regression tests, behavior contract, knowledge base lookup. Uses built-in code review + project-specific checks. Usage: /review-pr <#N|branch> <--type bug|feature>",
+  "verifier-hints": "{\"input\":[\"PR\"],\"output\":[\"review-comment\"],\"checks\":[\"manual\"]}",
+  "priority": 55,
+  "trigger": "review.*pr|review pull|code review|check my pr|look at.*pr|review my code",
+  "flags": [
+    { "name": "--type", "type": "choice", "choices": ["bug", "feature"], "description": "Review type. Default: inferred from PR." }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "bundle": "prime@arthai",
+    "version": "1.0.127",
+    "command": "planning",
+    "mode": "--design",
+    "source": "~/.claude/plugins/cache/arthai/prime/1.0.127/commands/planning.md",
+    "capturedAt": "2026-05-09",
+    "captureMethod": "frontmatter-extraction"
+  },
+  "name": "planning",
+  "description": "Spin up an adversarial planning team for a feature. Usage: /planning <feature-name> <--design> <--gtm> <--fast> <--lite> <--sync> <-- brief>",
+  "verifier-hints": "{\"input\":[\"brief\"],\"output\":[\".claude/specs/{feature}.md\",\".claude/plans/{feature}.md\"],\"checks\":[\"traceability\"]}",
+  "priority": 50,
+  "trigger": "plan|design|new feature|feature request|let.s build|we need|i want to|how should we",
+  "flags": [
+    { "name": "--design", "type": "boolean", "description": "Include Design Thinker + Design Critic teammates" },
+    { "name": "--gtm", "type": "boolean", "description": "Include GTM Expert teammate" },
+    { "name": "--fast", "type": "boolean", "description": "PM + Architect debate only. Fastest." },
+    { "name": "--lite", "type": "boolean", "description": "PM + Architect + DA in 1 combined round. Balanced." },
+    { "name": "--lite-strict", "type": "boolean", "description": "Lite without A2 auto-escalation" },
+    { "name": "--sync", "type": "boolean", "description": "Detect spec changes and update plan" }
+  ],
+  "mode": "--design",
+  "mode_description": "Full planning + Design Thinker + Design Critic teammates. Adds UX/design perspective to the plan."
+}

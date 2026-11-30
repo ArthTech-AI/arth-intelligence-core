@@ -1,0 +1,52 @@
+name: Eval report
+description: Share a result from running the evaluation harness, or a result that disagrees with a published one.
+labels: ["eval", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use only public or synthetic tasks. Do not paste private code, prompts
+        or results from a private repository. Remove secrets and API keys.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Release, tag or commit you ran.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The exact command you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: Task set and its version, arms compared, models or local runtime, number of runs, hardware for local models.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Results
+      description: The numbers per arm, and where you expected them to be.
+    validations:
+      required: true
+  - type: textarea
+    id: artifacts
+    attributes:
+      label: Artifacts
+      description: Links to the raw output, run logs or a gist, redacted.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of report
+      options:
+        - Reproduction of a published result
+        - Result that disagrees with a published result
+        - New result
+    validations:
+      required: true

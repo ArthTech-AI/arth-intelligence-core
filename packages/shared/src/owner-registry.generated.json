@@ -1,0 +1,861 @@
+{
+  "registry_version": 2,
+  "generated": "2026-06-08T06:47:24.822Z",
+  "source_hash": "a1c273b0026525e1cf939f21a93ee67fa6c0ebcd8a7c0b225bc4e148912014ab",
+  "entries": [
+    {
+      "name": "ai-consultant",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "architect",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "bash-developer",
+      "type": "agent",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "builder",
+      "type": "agent",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "calibrate-best-practices",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "calibrate-evaluator",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "calibrate-installer",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "calibrate-knowledge",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "calibrate-profiler",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "calibrate-scanner",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "code-reviewer",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "competitive-analyst",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "completion-verifier",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "content-strategist",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "design-spec-writer",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "design-studio-create",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "design-studio-critique",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "design-studio-think",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "explore-light",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "forge",
+      "type": "agent",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "frontend",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "gtm-expert",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "meeting-prep",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "neon",
+      "type": "agent",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "ops",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "performance",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "product-manager",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "python-backend",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "qa",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "qa-baseline-updater",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "qa-challenger",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "qa-domain",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "qa-e2e",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "qa-e2e-gen",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "qa-ios",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "qa-test-promoter",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "qa-visual",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "reviewer",
+      "type": "agent",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "setup",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "sre",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "stakeholder-reporter",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "troubleshooter",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "tweet-triage",
+      "type": "agent",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "user-researcher",
+      "type": "agent",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "_lib",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "autopilot",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "blueprint",
+      "type": "skill",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "brainstorming",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "build",
+      "type": "skill",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "calibrate",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "ci-fix",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "client-discovery",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "consulting",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "deliverable-builder",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "demo",
+      "type": "skill",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "deploy",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "deploy-ios",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "dispatching-parallel-agents",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "docs",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "drift",
+      "type": "skill",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "engagement-tracker",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "executing-plans",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "explore",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "extensions-disable",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "extensions-enable",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "extensions-list",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "extensions-status",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "extensions-waive",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "finishing-a-development-branch",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "fix",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "goal",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "implement",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "implementation-plan",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "incident",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "issue",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "kb-architecture-diagram",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "knowledge-graph",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "lighthouse",
+      "type": "skill",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "magazine-generator",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "marker",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "market-research",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "mint",
+      "type": "skill",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "monitor-tweet",
+      "type": "skill",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "onboard",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "opportunity-map",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "otel-setup",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "perf",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "pitch-generator",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "planning",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "pr",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "precheck",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "probe",
+      "type": "skill",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "qa",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "qa-incident",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "qa-learn",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "receiving-code-review",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "requesting-code-review",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "restart",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "revert-check",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "review-pr",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "roi-calculator",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "scaffold",
+      "type": "skill",
+      "owner": "UC",
+      "namespace": "",
+      "source": "registry.json"
+    },
+    {
+      "name": "scan",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "schedule-routine",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "setup",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "share",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "ship",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "solution-architect",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "sre",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "subagent-driven-development",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "systematic-debugging",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "tech-debt",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "templates",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "test-driven-development",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "using-git-worktrees",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "using-superpowers",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "verification-before-completion",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "welcome",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "wiki-knowledge-base",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "wizard",
+      "type": "skill",
+      "owner": "TK",
+      "namespace": "",
+      "source": "portable.manifest"
+    },
+    {
+      "name": "writing-plans",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    },
+    {
+      "name": "writing-skills",
+      "type": "skill",
+      "owner": "3P",
+      "namespace": "",
+      "source": "vendored:superpowers"
+    }
+  ]
+}

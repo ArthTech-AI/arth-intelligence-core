@@ -1,0 +1,18 @@
+version = 1
+
+# REUSE (https://reuse.software/spec-3.2/) licensing information for files
+# that cannot carry an SPDX header. Files with their own SPDX header win
+# ("closest"); third-party paths below always keep their original licence
+# ("override").
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Arth AI Consulting Services LLC"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "packages/engine/protos/opentelemetry/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2019 OpenTelemetry Authors"
+SPDX-License-Identifier = "Apache-2.0"

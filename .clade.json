@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "tools": ["cursor", "codex"],
+  "agents": [],
+  "skills": [],
+  "hooks": [],
+  "targets": {
+    "cursor": { "rulesDir": ".cursor/rules" },
+    "codex": { "agentsFile": "AGENTS.md" }
+  }
+}

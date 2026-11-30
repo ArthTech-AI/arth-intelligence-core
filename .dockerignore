@@ -1,0 +1,25 @@
+node_modules
+.next
+dist
+dist-cli
+.git
+.github
+*.md
+!README.md
+spike
+.env*
+**/.env
+**/.env.*
+.claude
+.arth.json
+.mcp.json
+tests
+**/*.test.ts
+**/__tests__
+**/playwright.config.ts
+docker-compose.yml
+docker-compose.production.yml
+.env.local.*
+# ee-seams: a stale local overlay must never enter the build context; the builder regenerates it
+packages/dashboard/.ee
+packages/dashboard/app/(ee)

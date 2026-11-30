@@ -1,0 +1,91 @@
+{
+  "core": {
+    "compareMetricRows": [
+      "API Calls",
+      "Active Time",
+      "Cache Hit Rate",
+      "Cost",
+      "Lines Edited",
+      "Tokens (in + out)"
+    ],
+    "routes": [
+      "/",
+      "/evaluations",
+      "/experiments",
+      "/knowledge",
+      "/knowledge/[projectId]",
+      "/project/[id]",
+      "/project/[id]/calibrate",
+      "/project/[id]/orchestrate",
+      "/project/[id]/wiki",
+      "/projects/[id]/sessions",
+      "/runs",
+      "/runs/[runId]",
+      "/runs/[runId]/findings",
+      "/runs/new",
+      "/sessions",
+      "/sessions/[sessionId]",
+      "/sessions/[sessionId]/segments/[idx]",
+      "/traces",
+      "/traces/[traceId]"
+    ],
+    "sessionViewModes": [
+      "dag",
+      "spans",
+      "story",
+      "trace"
+    ],
+    "sidebarNavLabels": [
+      "Evaluation Evidence",
+      "Experiments",
+      "Hub",
+      "Projects",
+      "Sessions"
+    ]
+  },
+  "team": {
+    "compareMetricRows": [
+      "API Calls",
+      "Active Time",
+      "Cache Hit Rate",
+      "Cost",
+      "Lines Edited",
+      "Tokens (in + out)"
+    ],
+    "routes": [
+      "/",
+      "/cloud/new",
+      "/evaluations",
+      "/experiments",
+      "/knowledge",
+      "/knowledge/[projectId]",
+      "/project/[id]",
+      "/project/[id]/calibrate",
+      "/project/[id]/orchestrate",
+      "/project/[id]/wiki",
+      "/projects/[id]/sessions",
+      "/runs",
+      "/runs/[runId]",
+      "/runs/[runId]/findings",
+      "/runs/new",
+      "/sessions",
+      "/sessions/[sessionId]",
+      "/sessions/[sessionId]/segments/[idx]",
+      "/traces",
+      "/traces/[traceId]"
+    ],
+    "sessionViewModes": [
+      "dag",
+      "spans",
+      "story",
+      "trace"
+    ],
+    "sidebarNavLabels": [
+      "Evaluation Evidence",
+      "Experiments",
+      "Hub",
+      "Projects",
+      "Sessions"
+    ]
+  }
+}

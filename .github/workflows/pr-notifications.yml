@@ -1,0 +1,92 @@
+name: PR Notifications
+
+on:
+  pull_request:
+    types: [opened, closed, reopened, synchronize]
+  pull_request_review:
+    types: [submitted]
+  push:
+    branches: [main]
+
+jobs:
+  notify-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send PR event to Discord
+        # SECURITY: event-derived strings (PR titles, commit messages, branch
+        # names) are attacker/author-controlled and MUST reach the shell via
+        # `env:` — GitHub sets env values literally, with no shell
+        # interpolation. Inlining them with ${{ }} inside `run:` executes
+        # backticks/$() embedded in a commit message (observed live: a
+        # backticked sha in a merge commit ran as a command → exit 127).
+        # JSON is built with jq so quotes/newlines in titles can't break it.
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_UPDATES_WEBHOOK_URL }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          ACTOR: ${{ github.actor }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          MERGED: ${{ github.event.pull_request.merged }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          COMPARE_URL: ${{ github.event.compare }}
+          REVIEW_STATE: ${{ github.event.review.state }}
+          REVIEWER: ${{ github.event.review.user.login }}
+        run: |
+          [ -z "$DISCORD_WEBHOOK" ] && exit 0
+
+          NL=$'\n'
+
+          if [ "$EVENT_NAME" = "push" ]; then
+            SHORT="${GITHUB_SHA:0:7}"
+            FIRST_LINE=$(printf '%s\n' "$COMMIT_MSG" | head -1)
+            TITLE="🔀 Push to main"
+            COLOR=3066993
+            DESC="**${FIRST_LINE}**${NL}\`${SHORT}\` by ${ACTOR}${NL}${NL}[Compare](${COMPARE_URL})"
+          elif [ "$ACTION" = "synchronize" ]; then
+            TITLE="📝 PR #${PR_NUM} Updated"
+            COLOR=10181046
+            DESC="**${PR_TITLE}**${NL}new commits by ${ACTOR} on \`${BRANCH}\`${NL}${NL}[View PR](${PR_URL})"
+          elif [ "$ACTION" = "reopened" ]; then
+            TITLE="♻️ PR #${PR_NUM} Reopened"
+            COLOR=3447003
+            DESC="**${PR_TITLE}**${NL}by ${ACTOR}${NL}${NL}[View PR](${PR_URL})"
+          elif [ "$ACTION" = "opened" ]; then
+            TITLE="📋 PR #${PR_NUM} Opened"
+            COLOR=3447003
+            DESC="**${PR_TITLE}**${NL}by ${AUTHOR} on \`${BRANCH}\`${NL}${NL}[View PR](${PR_URL})"
+          elif [ "$ACTION" = "closed" ] && [ "$MERGED" = "true" ]; then
+            TITLE="🟢 PR #${PR_NUM} Merged"
+            COLOR=3066993
+            DESC="**${PR_TITLE}**${NL}merged by ${ACTOR}${NL}${NL}[View PR](${PR_URL})"
+          elif [ "$ACTION" = "closed" ]; then
+            TITLE="⚫ PR #${PR_NUM} Closed"
+            COLOR=9807270
+            DESC="**${PR_TITLE}**${NL}closed by ${ACTOR}${NL}${NL}[View PR](${PR_URL})"
+          elif [ "$ACTION" = "submitted" ]; then
+            if [ "$REVIEW_STATE" = "approved" ]; then
+              TITLE="✅ PR #${PR_NUM} Approved"
+              COLOR=3066993
+            elif [ "$REVIEW_STATE" = "changes_requested" ]; then
+              TITLE="🔄 PR #${PR_NUM} Changes Requested"
+              COLOR=15105570
+            else
+              TITLE="💬 PR #${PR_NUM} Reviewed"
+              COLOR=3447003
+            fi
+            DESC="**${PR_TITLE}**${NL}by ${REVIEWER}${NL}${NL}[View PR](${PR_URL})"
+          else
+            exit 0
+          fi
+
+          # jq --arg escapes quotes/newlines/backslashes — the payload cannot
+          # be broken (or injected into) by event-controlled text.
+          PAYLOAD=$(jq -n --arg title "$TITLE" --arg desc "$DESC" --argjson color "$COLOR" \
+            '{embeds: [{title: $title, description: $desc, color: $color, footer: {text: "Arth Intelligence"}}]}')
+
+          curl -s -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            "$DISCORD_WEBHOOK" || true

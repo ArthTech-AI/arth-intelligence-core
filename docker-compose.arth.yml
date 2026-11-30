@@ -1,0 +1,30 @@
+# Arth shared-network overlay — OPTIONAL, additive.
+#
+# arth-memory's docker compose OWNS and CREATES the external network
+# `arth_shared` (declared there). This
+# overlay only JOINS the `app` service (container arthai-intelligence) to it:
+#   - the engine can reach arth-memory's API at http://arth_api:8000
+#     (arth_api is the container_name arth-memory publishes on the network)
+#   - arth-memory's OTEL exporter can reach this engine at
+#     http://arthai-intelligence:4319
+#
+# Standalone `docker compose -f docker-compose.production.yml up` is
+# unaffected — this file is never loaded unless you opt in:
+#
+#   docker compose -f docker-compose.production.yml -f docker-compose.arth.yml up
+#
+# Bring arth-memory's stack up FIRST so arth_shared exists, or pre-create it:
+#   docker network create arth_shared
+
+services:
+  app:
+    networks:
+      # Re-attach the compose default network explicitly: listing any
+      # networks here replaces the implicit default, and `app` still needs
+      # it to reach the `db` service.
+      - default
+      - arth_shared
+
+networks:
+  arth_shared:
+    external: true

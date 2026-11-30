@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "bundle": "prime@arthai",
+    "version": "1.0.127",
+    "command": "qa",
+    "mode": "full",
+    "source": "~/.claude/plugins/cache/arthai/prime/1.0.127/commands/qa.md",
+    "capturedAt": "2026-05-09",
+    "captureMethod": "frontmatter-extraction"
+  },
+  "name": "qa",
+  "description": "Run QA checks. Usage: /qa (commit), /qa full (comprehensive), /qa staging (deployed), /qa prod (read-only).",
+  "verifier-hints": "{\"input\":[\"code\"],\"output\":[\"test-files\"],\"checks\":[\"test-files-in-diff\"]}",
+  "priority": 55,
+  "trigger": "run tests|test suite|qa|check quality|validate|verify|are tests passing",
+  "flags": [
+    { "name": "full", "type": "choice", "choices": ["commit", "full", "staging", "prod"], "description": "QA mode. full = comprehensive multi-surface QA" }
+  ],
+  "mode": "full",
+  "mode_description": "Multi-surface QA (web + iOS + domain + challenger in parallel). git diff main...HEAD. All checks across full codebase. All worker agents. 10-15 scenarios (~10-20 min)"
+}

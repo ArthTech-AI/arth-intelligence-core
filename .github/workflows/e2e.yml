@@ -1,0 +1,71 @@
+name: E2E
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04   # Playwright Chromium does not support ubuntu-26.04 yet (e2e red since the runner image moved; last green 2026-10-26)
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build shared + engine (workspace deps required for dashboard imports)
+        run: |
+          pnpm -C packages/shared build
+          pnpm -C packages/engine build
+
+      - name: Push engine schema (drizzle-kit push — same as docker-publish test job)
+        # The old drizzle/*.sql snapshot replay was stale (missing sessions_v1 etc.)
+        # and swallowed errors; db:push derives the schema from schema.ts directly.
+        run: pnpm -C packages/engine db:push
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+
+      - name: Install Playwright Chromium
+        run: pnpm -C packages/dashboard exec playwright install chromium --with-deps
+
+      - name: Run E2E tests
+        run: pnpm -C packages/dashboard test:e2e
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+          ARTH_E2E_MOCK_SDK: "1"
+          CI: "true"
+
+      - name: Run flag-invariant E2E tests
+        # Verifies the HARD INVARIANT: flag-off renders the legacy surface with
+        # zero orchestrate/cloud/knowledge leakage (no New Run, no /runs or
+        # /knowledge nav, /runs+/runs/new+/cloud/new → 404).
+        # Spins up two Next.js dev servers (ports 3016 + 3017); one flag-off,
+        # one flag-on so the suite proves it discriminates.
+        run: pnpm -C packages/dashboard test:e2e:invariant
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+          CI: "true"

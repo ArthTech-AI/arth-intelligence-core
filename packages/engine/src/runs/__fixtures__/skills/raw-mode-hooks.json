@@ -1,0 +1,115 @@
+[
+  {
+    "hook_event_name": "PreToolUse",
+    "payload": {
+      "session_id": "5aaeb6ae-b74c-4d05-a296-d7d848b85800",
+      "transcript_path": "<redacted>",
+      "cwd": "/home/dev/work/arth",
+      "permission_mode": "plan",
+      "effort": {
+        "level": "high"
+      },
+      "hook_event_name": "PreToolUse",
+      "tool_name": "Write",
+      "tool_input": {
+        "file_path": "/home/dev/.claude/plans/write-a-single-line-haiku-graceful-fox.md",
+        "content": "# Haiku\n\nTypes catch bugs at dawn — strict mode whispers, \"any dies\" — compilers exhale.\n"
+      },
+      "tool_use_id": "toolu_015EkXDGzufr8HVug6XhSSYv"
+    },
+    "capturedAt": "2026-05-10T02:21:57.975Z"
+  },
+  {
+    "hook_event_name": "PostToolUse",
+    "payload": {
+      "session_id": "5aaeb6ae-b74c-4d05-a296-d7d848b85800",
+      "transcript_path": "<redacted>",
+      "cwd": "/home/dev/work/arth",
+      "permission_mode": "plan",
+      "effort": {
+        "level": "high"
+      },
+      "hook_event_name": "PostToolUse",
+      "tool_name": "Write",
+      "tool_input": {
+        "file_path": "/home/dev/.claude/plans/write-a-single-line-haiku-graceful-fox.md",
+        "content": "# Haiku\n\nTypes catch bugs at dawn — strict mode whispers, \"any dies\" — compilers exhale.\n"
+      },
+      "tool_response": {
+        "type": "create",
+        "filePath": "/home/dev/.claude/plans/write-a-single-line-haiku-graceful-fox.md",
+        "content": "# Haiku\n\nTypes catch bugs at dawn — strict mode whispers, \"any dies\" — compilers exhale.\n",
+        "structuredPatch": [],
+        "originalFile": null,
+        "userModified": false
+      },
+      "tool_use_id": "toolu_015EkXDGzufr8HVug6XhSSYv",
+      "duration_ms": 1
+    },
+    "capturedAt": "2026-05-10T02:21:58.328Z"
+  },
+  {
+    "hook_event_name": "PreToolUse",
+    "payload": {
+      "session_id": "5aaeb6ae-b74c-4d05-a296-d7d848b85800",
+      "transcript_path": "<redacted>",
+      "cwd": "/home/dev/work/arth",
+      "permission_mode": "plan",
+      "effort": {
+        "level": "high"
+      },
+      "hook_event_name": "PreToolUse",
+      "tool_name": "ToolSearch",
+      "tool_input": {
+        "query": "select:ExitPlanMode",
+        "max_results": 1
+      },
+      "tool_use_id": "toolu_01KSR5DqANDsRZwnZn48dsxN"
+    },
+    "capturedAt": "2026-05-10T02:22:07.791Z"
+  },
+  {
+    "hook_event_name": "PostToolUse",
+    "payload": {
+      "session_id": "5aaeb6ae-b74c-4d05-a296-d7d848b85800",
+      "transcript_path": "<redacted>",
+      "cwd": "/home/dev/work/arth",
+      "permission_mode": "plan",
+      "effort": {
+        "level": "high"
+      },
+      "hook_event_name": "PostToolUse",
+      "tool_name": "ToolSearch",
+      "tool_input": {
+        "query": "select:ExitPlanMode",
+        "max_results": 1
+      },
+      "tool_response": {
+        "matches": [
+          "ExitPlanMode"
+        ],
+        "query": "select:ExitPlanMode",
+        "total_deferred_tools": 59
+      },
+      "tool_use_id": "toolu_01KSR5DqANDsRZwnZn48dsxN",
+      "duration_ms": 0
+    },
+    "capturedAt": "2026-05-10T02:22:08.206Z"
+  },
+  {
+    "hook_event_name": "Stop",
+    "payload": {
+      "session_id": "5aaeb6ae-b74c-4d05-a296-d7d848b85800",
+      "transcript_path": "<redacted>",
+      "cwd": "/home/dev/work/arth",
+      "permission_mode": "plan",
+      "effort": {
+        "level": "high"
+      },
+      "hook_event_name": "Stop",
+      "stop_hook_active": false,
+      "last_assistant_message": "Types catch bugs at dawn — strict mode whispers, \"any dies\" — compilers exhale."
+    },
+    "capturedAt": "2026-05-10T02:22:11.897Z"
+  }
+]

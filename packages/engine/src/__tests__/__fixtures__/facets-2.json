@@ -1,0 +1,11 @@
+{
+  "underlying_goal": "Explore project structure",
+  "goal_categories": {
+    "question_answering": 1
+  },
+  "outcome": "not_achieved",
+  "claude_helpfulness": "not_helpful",
+  "session_type": "single_task",
+  "friction_counts": {},
+  "session_id": "abc-session-002"
+}

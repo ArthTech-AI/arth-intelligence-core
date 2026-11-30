@@ -1,0 +1,14 @@
+{
+  "_capture": {
+    "sequence": 17,
+    "timestamp": "2026-04-18T16:33:02.141Z",
+    "method": "POST",
+    "path": "/v1/traces",
+    "contentType": "application/json",
+    "bodySize": 20,
+    "isJson": true
+  },
+  "payload": {
+    "resourceSpans": []
+  }
+}

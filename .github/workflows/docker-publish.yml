@@ -1,0 +1,141 @@
+name: CI
+
+# Tests, the core image build and its layer scan, on every push and pull request.
+# Publishing the arthai/intelligence image is not done from this repository.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: arth
+          POSTGRES_PASSWORD: arth
+          POSTGRES_DB: arth_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U arth"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgres://arth:arth@localhost:5432/arth_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - name: Build all packages in dependency order
+        run: |
+          pnpm --filter @arth/shared build
+          pnpm --filter @arth/engine build
+      - name: Push database schema
+        run: pnpm --filter @arth/engine db:push
+      # Personal paths in tracked files (always), plus owner tokens when the
+      # PERSONAL_DENYLIST secret is set (newline-separated). Secrets are not
+      # passed to fork PRs, so there the token part is skipped and says so.
+      - name: Personal path / owner-token check
+        env:
+          PERSONAL_DENYLIST: ${{ secrets.PERSONAL_DENYLIST }}
+        run: pnpm paths:check
+      - name: Audit engine test list (all test files must be in CI)
+        run: bash packages/dashboard/scripts/check-ci-test-list.sh
+      - name: Run engine tests
+        run: pnpm --filter @arth/engine exec vitest run src/__tests__/otlp-normalize.test.ts src/__tests__/otlp-integration.test.ts src/__tests__/otlp-protobuf-decode.test.ts src/__tests__/otlp-protobuf-integration.test.ts src/__tests__/segmenter.test.ts src/__tests__/integration/segmentation.integration.test.ts src/__tests__/otlp-metrics-normalize.test.ts src/__tests__/correlate-cost.test.ts src/__tests__/integration/metrics.integration.test.ts src/__tests__/run-sse-bus.test.ts src/__tests__/run-sse-handler.test.ts src/__tests__/bundle-discovery.test.ts src/__tests__/bundle-manifest.test.ts src/__tests__/preflight.test.ts src/__tests__/classify-trace-outcome.test.ts src/__tests__/sse-bus.test.ts src/__tests__/integration/sse-handler.integration.test.ts src/__tests__/integration/sessions-traces-tree.integration.test.ts src/__tests__/sdk-adapter.test.ts src/__tests__/hook-bridge.test.ts src/__tests__/control.test.ts src/__tests__/repo.test.ts src/__tests__/narrator.test.ts src/__tests__/flag-registry.test.ts src/__tests__/runner.test.ts src/__tests__/runner-phase5.test.ts src/__tests__/claude-code-parser-fuzz.test.ts src/__tests__/db-integrity.test.ts src/__tests__/security.test.ts src/__tests__/runner-perf.test.ts src/__tests__/run-id-stamp.test.ts src/__tests__/runner-events-91.test.ts src/__tests__/orchestrate-otel-bridge.test.ts src/__tests__/slash-command-derivation.test.ts src/__tests__/session-watcher-mapper.test.ts src/__tests__/watcher-cost-only.test.ts src/__tests__/integration/session-watcher-upserts.integration.test.ts src/__tests__/runner-crash-characterization.test.ts src/__tests__/server-e2e-characterization.test.ts src/__tests__/phase-stats.test.ts src/__tests__/cc-builtins-staleness.test.ts src/__tests__/classify-owner.test.ts src/__tests__/cap-five-bucket-proof.test.ts src/__tests__/docs-drift.test.ts src/__tests__/skill-attribution-contract.test.ts src/__tests__/findings-parser.test.ts src/__tests__/native-autotag.test.ts src/__tests__/scorer.test.ts src/__tests__/accuracy-invariants.test.ts src/__tests__/settings-cache.test.ts src/__tests__/integration/watcher-cost-reconciliation.integration.test.ts src/__tests__/auth.test.ts src/__tests__/arth-memory-sink.test.ts src/__tests__/memory-jwt.test.ts src/__tests__/project-identity.test.ts src/__tests__/extract-turns.test.ts src/__tests__/read-model.test.ts src/__tests__/quality-audit.test.ts src/__tests__/read-model-oracle.test.ts src/__tests__/proxy-log.test.ts src/__tests__/otlp-logs.test.ts src/__tests__/log-events.test.ts src/__tests__/integration/otlp-logs.integration.test.ts src/__tests__/integration/run-explorer-loaders.integration.test.ts src/__tests__/integration/run-explorer-persistence.integration.test.ts src/__tests__/local-only-binds.test.ts src/__tests__/local-only-compose.test.ts src/__tests__/bind-posture.test.ts src/__tests__/host-guard.test.ts src/__tests__/personal-paths.test.ts src/__tests__/auth-seam.test.ts src/__tests__/edition.test.ts src/__tests__/run-kind.test.ts src/__tests__/engine-server-entry.test.ts
+      - name: Run evaluation-attempt contract test
+        run: pnpm --filter @arth/engine exec vitest run src/__tests__/evaluation-attempt-contract.test.ts
+      - name: Run GitHub PR outcome correlation test
+        run: pnpm --filter @arth/engine exec vitest run src/__tests__/github-pr-outcome.test.ts src/__tests__/github-evaluation-webhook.test.ts
+      - name: Run Codex runtime contracts
+        run: pnpm --filter @arth/engine exec vitest run src/__tests__/codex-runtime.test.ts
+      # Installed-compose migration to 127.0.0.1 (PR #268). The real-docker block
+      # runs `docker compose config` (present on GitHub-hosted ubuntu runners).
+      - name: Run CLI compose-loopback tests
+        run: pnpm --filter @arth/cli exec vitest run src/__tests__/compose-loopback.test.ts src/__tests__/setup-fail-closed.test.ts src/__tests__/compose-allowed-hosts.test.ts src/__tests__/command-list.test.ts
+      # The CLI bundle (arth.mjs) carries no team or AWS code.
+      - name: Build the CLI bundle
+        run: pnpm --filter @arth/cli build
+      - name: CLI bundle has no team or AWS code
+        run: node scripts/check-open-cli-bundle.mjs packages/cli/dist/index.js
+      - name: Validate native Clade packaging
+        run: |
+          pnpm --filter @arth/clade typecheck
+          pnpm --filter @arth/clade test
+          pnpm --filter @arth/clade build
+      - name: Run shared tests
+        run: pnpm --filter @arth/shared exec vitest run
+      - name: Run CLI timeline test
+        run: pnpm --filter @arth/cli exec vitest run src/__tests__/timeline.test.ts
+      - name: Typecheck engine
+        run: pnpm --filter @arth/engine typecheck
+      - name: Typecheck dashboard
+        run: pnpm --filter @arth/dashboard exec tsc -p tsconfig.json --noEmit
+      # Whole suite, no explicit list (unlike the engine list above): dashboard
+      # unit tests are DB-free and fast (~10s), so there is no list to keep
+      # honest — new test files are picked up automatically. Closes #240 (the
+      # 29-test jsdom breakage fixed in #239 was invisible without this step).
+      - name: Run dashboard unit tests
+        run: pnpm --filter @arth/dashboard exec vitest run
+      - name: Customer-docs drift gate
+        run: pnpm docs:check
+      - name: Build dashboard
+        run: pnpm --filter @arth/dashboard build
+
+  # Builds the public image (amd64, not pushed) and fails if ANY layer ships
+  # our source maps. A later-layer delete only whites a file out; the layer that
+  # added it stays public (found 2026-11-29 on :latest). Runs on PRs too, It runs on
+  # every push and pull request.
+  image-layer-scan:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      # The personal-path scan skips the base image's layers by diff ID, so the
+      # same base must be in the local daemon (pulled just before the build).
+      - name: Pull the base image
+        run: docker pull node:22-alpine
+      - name: Build core image (amd64, load only)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: core
+          push: false
+          load: true
+          platforms: linux/amd64
+          tags: arth-intelligence:layer-scan
+          cache-from: type=gha,scope=amd64
+      - name: Scan every image layer (source maps, personal paths, forbidden patterns)
+        env:
+          PERSONAL_DENYLIST: ${{ secrets.PERSONAL_DENYLIST }}
+        run: python3 scripts/check-image-layers.py arth-intelligence:layer-scan --base node:22-alpine --patterns-file scripts/core-forbidden.patterns
+      # REPORT-ONLY until the follow-up PR (owner decision 2026-11-30): the core image
+      # should not ship @anthropic-ai/claude-agent-sdk. The follow-up makes it an
+      # optional, user-installed dependency and turns this step into a gate.
+      - name: "REPORT-ONLY: Claude Agent SDK in the core image (gating in the follow-up PR)"
+        continue-on-error: true
+        run: python3 scripts/check-image-layers.py arth-intelligence:layer-scan --base node:22-alpine --patterns-file scripts/core-report-only.patterns
+      - name: Self-test the personal-path scan on synthetic images
+        run: bash scripts/test-check-image-layers.sh
+      # The core image boots with no network and no cloud settings.
+      - name: Smoke-test the image
+        run: bash scripts/smoke-editions.sh arth-intelligence:layer-scan -

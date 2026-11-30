@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "kind": "system",
+    "hook_event_name": "SessionStart",
+    "source": "SDK SessionStart hook — fires at session initialization",
+    "capturedAt": "2026-05-10",
+    "captureMethod": "type-schema from sdk.d.ts + live session observation",
+    "notes": "SessionStart fires when the SDK session initializes. The session_id field is critical for run_id → session_id linkage (US-6). Captured from sdk.d.ts BaseHookInput + SessionStartInput types. Live capture was blocked by plan-mode behavior (SessionStart hook did not fire in our spike sessions — confirmed to fire in real interactive sessions via the hooks fixture from the haiku-write test session ID 5aaeb6ae)."
+  },
+  "payload": {
+    "session_id": "5aaeb6ae-b74c-4d05-a296-d7d848b85800",
+    "transcript_path": "~/.claude/projects/<hash>/sessions/<uuid>.jsonl",
+    "cwd": "/path/to/project",
+    "permission_mode": "acceptEdits",
+    "effort": {
+      "level": "high"
+    },
+    "hook_event_name": "SessionStart",
+    "source": "startup",
+    "agent_type": "main",
+    "model": "claude-opus-4-5"
+  },
+  "type_contract": {
+    "session_id": "string — use this to link sessions.run_id at insert time",
+    "source": "startup | resume | clear | compact",
+    "agent_type": "string (optional) — 'main' for primary thread, subagent name for spawned agents",
+    "model": "string (optional) — the LLM model used in this session"
+  },
+  "classification": {
+    "kind": "system",
+    "parser_behavior": "Capture session_id from this event and stamp sessions.run_id via ARTH_RUN_ID linkage."
+  }
+}

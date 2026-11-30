@@ -1,0 +1,80 @@
+name: CLI Release
+
+# Builds the self-contained Arth CLI (single file, no node_modules) and attaches
+# it to a GitHub Release of this repository.
+#
+# Trigger by pushing a tag: `git tag cli-v0.1.0 && git push origin cli-v0.1.0`
+# (or run manually via the Actions tab → Run workflow).
+
+on:
+  push:
+    tags: ["cli-v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create/update (e.g. cli-v0.1.0)"
+        required: true
+
+permissions:
+  contents: write # create releases + upload assets
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build self-contained CLI
+        # turbo (not a single --filter) so the workspace deps @arth/shared + @arth/engine
+        # are built FIRST — the self-contained bundle (noExternal) inlines their dist, so
+        # they must exist on disk before esbuild resolves them.
+        run: pnpm turbo run build --filter=@arth/cli
+
+      - name: Stage the bundle
+        run: |
+          cp packages/cli/dist/index.js arth.mjs
+          shasum -a 256 arth.mjs | awk '{print $1}' > arth.mjs.sha256
+          echo "Bundle size: $(du -h arth.mjs | cut -f1)"
+
+      - name: The bundle has no team or AWS code
+        run: node scripts/check-open-cli-bundle.mjs arth.mjs
+
+      - name: Smoke-test the bundle runs standalone (no node_modules)
+        run: |
+          mkdir -p /tmp/smoke && cp arth.mjs /tmp/smoke/
+          ( cd /tmp/smoke && node arth.mjs otel-setup --help >/dev/null )
+          if ( cd /tmp/smoke && node arth.mjs --help ) | grep -q cloud-setup; then
+            echo "::error::arth.mjs lists cloud-setup"; exit 1
+          fi
+          echo "✓ arth.mjs runs standalone"
+
+      - name: Resolve tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: echo "tag=${INPUT_TAG:-$REF_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Create / update the GitHub Release with the asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" arth.mjs arth.mjs.sha256 --clobber
+          else
+            gh release create "$TAG" arth.mjs arth.mjs.sha256 \
+              --title "Arth CLI $TAG" \
+              --notes "Self-contained Arth CLI bundle (\`arth.mjs\`). Verify it with \`arth.mjs.sha256\`."
+          fi

@@ -1,0 +1,97 @@
+[
+  {
+    "spanId": "wf-001",
+    "traceId": "trace-wf-001",
+    "parentSpanId": null,
+    "seq": 1,
+    "name": "session.start",
+    "eventType": "session.start",
+    "agentName": null,
+    "agentCostTier": null,
+    "taskSubject": null,
+    "durationMs": 30000,
+    "startNs": "1700000000000000000",
+    "endNs": "1700000030000000000",
+    "attributes": {
+      "session.id": "wf-session-001",
+      "skill.name": "implement"
+    }
+  },
+  {
+    "spanId": "wf-002",
+    "traceId": "trace-wf-001",
+    "parentSpanId": "wf-001",
+    "seq": 2,
+    "name": "user.prompt",
+    "eventType": "user.prompt",
+    "agentName": "claude-code",
+    "agentCostTier": "low",
+    "taskSubject": null,
+    "durationMs": 100,
+    "startNs": "1700000000100000000",
+    "endNs": "1700000000200000000",
+    "attributes": {
+      "session.id": "wf-session-001",
+      "skill.name": "implement",
+      "user.prompt_teaser": "Deploy the app to production"
+    }
+  },
+  {
+    "spanId": "wf-003",
+    "traceId": "trace-wf-001",
+    "parentSpanId": "wf-001",
+    "seq": 3,
+    "name": "tool.fail",
+    "eventType": null,
+    "agentName": "claude-code",
+    "agentCostTier": "low",
+    "taskSubject": null,
+    "durationMs": 800,
+    "startNs": "1700000001000000000",
+    "endNs": "1700000001800000000",
+    "attributes": {
+      "session.id": "wf-session-001",
+      "skill.name": "implement",
+      "tool.name": "bash",
+      "tool.success": false,
+      "error": "Docker daemon not running"
+    }
+  },
+  {
+    "spanId": "wf-004",
+    "traceId": "trace-wf-001",
+    "parentSpanId": "wf-001",
+    "seq": 4,
+    "name": "permission.denied",
+    "eventType": null,
+    "agentName": "claude-code",
+    "agentCostTier": "low",
+    "taskSubject": null,
+    "durationMs": 50,
+    "startNs": "1700000002000000000",
+    "endNs": "1700000002050000000",
+    "attributes": {
+      "session.id": "wf-session-001",
+      "skill.name": "implement",
+      "tool.name": "bash",
+      "permission.reason": "Production writes require explicit approval"
+    }
+  },
+  {
+    "spanId": "wf-005",
+    "traceId": "trace-wf-001",
+    "parentSpanId": "wf-001",
+    "seq": 5,
+    "name": "session.end",
+    "eventType": "session.end",
+    "agentName": null,
+    "agentCostTier": null,
+    "taskSubject": null,
+    "durationMs": 50,
+    "startNs": "1700000029950000000",
+    "endNs": "1700000030000000000",
+    "attributes": {
+      "session.id": "wf-session-001"
+    }
+  }
+]

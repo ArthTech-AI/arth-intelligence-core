@@ -1,0 +1,715 @@
+[
+  {
+    "resourceSpans": [
+      {
+        "resource": {
+          "attributes": [
+            {
+              "key": "service.name",
+              "value": {
+                "stringValue": "codex-cli"
+              }
+            },
+            {
+              "key": "session.id",
+              "value": {
+                "stringValue": "arth-hook-persistence-proof"
+              }
+            },
+            {
+              "key": "project.cwd",
+              "value": {
+                "stringValue": "/private/var/folders/v9/xq4nksv54g96w2c6fgpwnl9w0000gn/T/arth-hook-observe-cpf3bn6v"
+              }
+            },
+            {
+              "key": "arth.observe_only",
+              "value": {
+                "stringValue": "true"
+              }
+            },
+            {
+              "key": "project.git_remote",
+              "value": {
+                "stringValue": "acme-corp/codex-hook-fixture"
+              }
+            },
+            {
+              "key": "arth.group_id",
+              "value": {
+                "stringValue": "arth-hook-test-group"
+              }
+            }
+          ]
+        },
+        "scopeSpans": [
+          {
+            "scope": {
+              "name": "arth.codex.observed-hooks"
+            },
+            "spans": [
+              {
+                "traceId": "2be7afafdf5acb04da296f840312d738",
+                "spanId": "2d86a5411cd5dd2a",
+                "name": "codex.hook.SessionStart",
+                "kind": 1,
+                "startTimeUnixNano": "1789927820978697000",
+                "endTimeUnixNano": "1789927820978697000",
+                "attributes": [
+                  {
+                    "key": "session.id",
+                    "value": {
+                      "stringValue": "arth-hook-persistence-proof"
+                    }
+                  },
+                  {
+                    "key": "event.type",
+                    "value": {
+                      "stringValue": "SessionStart"
+                    }
+                  },
+                  {
+                    "key": "arth.harness",
+                    "value": {
+                      "stringValue": "codex-cli"
+                    }
+                  },
+                  {
+                    "key": "arth.observation",
+                    "value": {
+                      "stringValue": "hook-event"
+                    }
+                  },
+                  {
+                    "key": "arth.observe_only",
+                    "value": {
+                      "stringValue": "true"
+                    }
+                  },
+                  {
+                    "key": "tool.name",
+                    "value": {
+                      "stringValue": "exec_command"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "resourceSpans": [
+      {
+        "resource": {
+          "attributes": [
+            {
+              "key": "service.name",
+              "value": {
+                "stringValue": "codex-cli"
+              }
+            },
+            {
+              "key": "session.id",
+              "value": {
+                "stringValue": "arth-hook-persistence-proof"
+              }
+            },
+            {
+              "key": "project.cwd",
+              "value": {
+                "stringValue": "/private/var/folders/v9/xq4nksv54g96w2c6fgpwnl9w0000gn/T/arth-hook-observe-cpf3bn6v"
+              }
+            },
+            {
+              "key": "arth.observe_only",
+              "value": {
+                "stringValue": "true"
+              }
+            },
+            {
+              "key": "project.git_remote",
+              "value": {
+                "stringValue": "acme-corp/codex-hook-fixture"
+              }
+            },
+            {
+              "key": "arth.group_id",
+              "value": {
+                "stringValue": "arth-hook-test-group"
+              }
+            }
+          ]
+        },
+        "scopeSpans": [
+          {
+            "scope": {
+              "name": "arth.codex.observed-hooks"
+            },
+            "spans": [
+              {
+                "traceId": "2be7afafdf5acb04da296f840312d738",
+                "spanId": "75ddf8c2bf90db90",
+                "name": "codex.hook.UserPromptSubmit",
+                "kind": 1,
+                "startTimeUnixNano": "1789927820998978000",
+                "endTimeUnixNano": "1789927820998978000",
+                "attributes": [
+                  {
+                    "key": "session.id",
+                    "value": {
+                      "stringValue": "arth-hook-persistence-proof"
+                    }
+                  },
+                  {
+                    "key": "event.type",
+                    "value": {
+                      "stringValue": "UserPromptSubmit"
+                    }
+                  },
+                  {
+                    "key": "arth.harness",
+                    "value": {
+                      "stringValue": "codex-cli"
+                    }
+                  },
+                  {
+                    "key": "arth.observation",
+                    "value": {
+                      "stringValue": "hook-event"
+                    }
+                  },
+                  {
+                    "key": "arth.observe_only",
+                    "value": {
+                      "stringValue": "true"
+                    }
+                  },
+                  {
+                    "key": "tool.name",
+                    "value": {
+                      "stringValue": "exec_command"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "resourceSpans": [
+      {
+        "resource": {
+          "attributes": [
+            {
+              "key": "service.name",
+              "value": {
+                "stringValue": "codex-cli"
+              }
+            },
+            {
+              "key": "session.id",
+              "value": {
+                "stringValue": "arth-hook-persistence-proof"
+              }
+            },
+            {
+              "key": "project.cwd",
+              "value": {
+                "stringValue": "/private/var/folders/v9/xq4nksv54g96w2c6fgpwnl9w0000gn/T/arth-hook-observe-cpf3bn6v"
+              }
+            },
+            {
+              "key": "arth.observe_only",
+              "value": {
+                "stringValue": "true"
+              }
+            },
+            {
+              "key": "project.git_remote",
+              "value": {
+                "stringValue": "acme-corp/codex-hook-fixture"
+              }
+            },
+            {
+              "key": "arth.group_id",
+              "value": {
+                "stringValue": "arth-hook-test-group"
+              }
+            }
+          ]
+        },
+        "scopeSpans": [
+          {
+            "scope": {
+              "name": "arth.codex.observed-hooks"
+            },
+            "spans": [
+              {
+                "traceId": "2be7afafdf5acb04da296f840312d738",
+                "spanId": "5a43bd7c2ae63a97",
+                "name": "codex.hook.PreToolUse",
+                "kind": 1,
+                "startTimeUnixNano": "1789927821017400000",
+                "endTimeUnixNano": "1789927821017400000",
+                "attributes": [
+                  {
+                    "key": "session.id",
+                    "value": {
+                      "stringValue": "arth-hook-persistence-proof"
+                    }
+                  },
+                  {
+                    "key": "event.type",
+                    "value": {
+                      "stringValue": "PreToolUse"
+                    }
+                  },
+                  {
+                    "key": "arth.harness",
+                    "value": {
+                      "stringValue": "codex-cli"
+                    }
+                  },
+                  {
+                    "key": "arth.observation",
+                    "value": {
+                      "stringValue": "hook-event"
+                    }
+                  },
+                  {
+                    "key": "arth.observe_only",
+                    "value": {
+                      "stringValue": "true"
+                    }
+                  },
+                  {
+                    "key": "tool.name",
+                    "value": {
+                      "stringValue": "exec_command"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "resourceSpans": [
+      {
+        "resource": {
+          "attributes": [
+            {
+              "key": "service.name",
+              "value": {
+                "stringValue": "codex-cli"
+              }
+            },
+            {
+              "key": "session.id",
+              "value": {
+                "stringValue": "arth-hook-persistence-proof"
+              }
+            },
+            {
+              "key": "project.cwd",
+              "value": {
+                "stringValue": "/private/var/folders/v9/xq4nksv54g96w2c6fgpwnl9w0000gn/T/arth-hook-observe-cpf3bn6v"
+              }
+            },
+            {
+              "key": "arth.observe_only",
+              "value": {
+                "stringValue": "true"
+              }
+            },
+            {
+              "key": "project.git_remote",
+              "value": {
+                "stringValue": "acme-corp/codex-hook-fixture"
+              }
+            },
+            {
+              "key": "arth.group_id",
+              "value": {
+                "stringValue": "arth-hook-test-group"
+              }
+            }
+          ]
+        },
+        "scopeSpans": [
+          {
+            "scope": {
+              "name": "arth.codex.observed-hooks"
+            },
+            "spans": [
+              {
+                "traceId": "2be7afafdf5acb04da296f840312d738",
+                "spanId": "08c750b40df34627",
+                "name": "codex.hook.PostToolUse",
+                "kind": 1,
+                "startTimeUnixNano": "1789927821035511000",
+                "endTimeUnixNano": "1789927821035511000",
+                "attributes": [
+                  {
+                    "key": "session.id",
+                    "value": {
+                      "stringValue": "arth-hook-persistence-proof"
+                    }
+                  },
+                  {
+                    "key": "event.type",
+                    "value": {
+                      "stringValue": "PostToolUse"
+                    }
+                  },
+                  {
+                    "key": "arth.harness",
+                    "value": {
+                      "stringValue": "codex-cli"
+                    }
+                  },
+                  {
+                    "key": "arth.observation",
+                    "value": {
+                      "stringValue": "hook-event"
+                    }
+                  },
+                  {
+                    "key": "arth.observe_only",
+                    "value": {
+                      "stringValue": "true"
+                    }
+                  },
+                  {
+                    "key": "tool.name",
+                    "value": {
+                      "stringValue": "exec_command"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "resourceSpans": [
+      {
+        "resource": {
+          "attributes": [
+            {
+              "key": "service.name",
+              "value": {
+                "stringValue": "codex-cli"
+              }
+            },
+            {
+              "key": "session.id",
+              "value": {
+                "stringValue": "arth-hook-persistence-proof"
+              }
+            },
+            {
+              "key": "project.cwd",
+              "value": {
+                "stringValue": "/private/var/folders/v9/xq4nksv54g96w2c6fgpwnl9w0000gn/T/arth-hook-observe-cpf3bn6v"
+              }
+            },
+            {
+              "key": "arth.observe_only",
+              "value": {
+                "stringValue": "true"
+              }
+            },
+            {
+              "key": "project.git_remote",
+              "value": {
+                "stringValue": "acme-corp/codex-hook-fixture"
+              }
+            },
+            {
+              "key": "arth.group_id",
+              "value": {
+                "stringValue": "arth-hook-test-group"
+              }
+            }
+          ]
+        },
+        "scopeSpans": [
+          {
+            "scope": {
+              "name": "arth.codex.observed-hooks"
+            },
+            "spans": [
+              {
+                "traceId": "2be7afafdf5acb04da296f840312d738",
+                "spanId": "b48a0c6dc592d0fc",
+                "name": "codex.hook.PhaseMarker",
+                "kind": 1,
+                "startTimeUnixNano": "1789927821053351000",
+                "endTimeUnixNano": "1789927821053351000",
+                "attributes": [
+                  {
+                    "key": "session.id",
+                    "value": {
+                      "stringValue": "arth-hook-persistence-proof"
+                    }
+                  },
+                  {
+                    "key": "event.type",
+                    "value": {
+                      "stringValue": "PhaseMarker"
+                    }
+                  },
+                  {
+                    "key": "arth.harness",
+                    "value": {
+                      "stringValue": "codex-cli"
+                    }
+                  },
+                  {
+                    "key": "arth.observation",
+                    "value": {
+                      "stringValue": "hook-event"
+                    }
+                  },
+                  {
+                    "key": "arth.observe_only",
+                    "value": {
+                      "stringValue": "true"
+                    }
+                  },
+                  {
+                    "key": "tool.name",
+                    "value": {
+                      "stringValue": "exec_command"
+                    }
+                  },
+                  {
+                    "key": "phase.name",
+                    "value": {
+                      "stringValue": "verify"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "resourceSpans": [
+      {
+        "resource": {
+          "attributes": [
+            {
+              "key": "service.name",
+              "value": {
+                "stringValue": "codex-cli"
+              }
+            },
+            {
+              "key": "session.id",
+              "value": {
+                "stringValue": "arth-hook-persistence-proof"
+              }
+            },
+            {
+              "key": "project.cwd",
+              "value": {
+                "stringValue": "/private/var/folders/v9/xq4nksv54g96w2c6fgpwnl9w0000gn/T/arth-hook-observe-cpf3bn6v"
+              }
+            },
+            {
+              "key": "arth.observe_only",
+              "value": {
+                "stringValue": "true"
+              }
+            },
+            {
+              "key": "project.git_remote",
+              "value": {
+                "stringValue": "acme-corp/codex-hook-fixture"
+              }
+            },
+            {
+              "key": "arth.group_id",
+              "value": {
+                "stringValue": "arth-hook-test-group"
+              }
+            }
+          ]
+        },
+        "scopeSpans": [
+          {
+            "scope": {
+              "name": "arth.codex.observed-hooks"
+            },
+            "spans": [
+              {
+                "traceId": "2be7afafdf5acb04da296f840312d738",
+                "spanId": "d771a22adfad5163",
+                "name": "codex.hook.Stop",
+                "kind": 1,
+                "startTimeUnixNano": "1789927821071637000",
+                "endTimeUnixNano": "1789927821071637000",
+                "attributes": [
+                  {
+                    "key": "session.id",
+                    "value": {
+                      "stringValue": "arth-hook-persistence-proof"
+                    }
+                  },
+                  {
+                    "key": "event.type",
+                    "value": {
+                      "stringValue": "Stop"
+                    }
+                  },
+                  {
+                    "key": "arth.harness",
+                    "value": {
+                      "stringValue": "codex-cli"
+                    }
+                  },
+                  {
+                    "key": "arth.observation",
+                    "value": {
+                      "stringValue": "hook-event"
+                    }
+                  },
+                  {
+                    "key": "arth.observe_only",
+                    "value": {
+                      "stringValue": "true"
+                    }
+                  },
+                  {
+                    "key": "tool.name",
+                    "value": {
+                      "stringValue": "exec_command"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "resourceSpans": [
+      {
+        "resource": {
+          "attributes": [
+            {
+              "key": "service.name",
+              "value": {
+                "stringValue": "codex-cli"
+              }
+            },
+            {
+              "key": "session.id",
+              "value": {
+                "stringValue": "arth-hook-persistence-proof"
+              }
+            },
+            {
+              "key": "project.cwd",
+              "value": {
+                "stringValue": "/private/var/folders/v9/xq4nksv54g96w2c6fgpwnl9w0000gn/T/arth-hook-observe-cpf3bn6v"
+              }
+            },
+            {
+              "key": "arth.observe_only",
+              "value": {
+                "stringValue": "true"
+              }
+            },
+            {
+              "key": "project.git_remote",
+              "value": {
+                "stringValue": "acme-corp/codex-hook-fixture"
+              }
+            },
+            {
+              "key": "arth.group_id",
+              "value": {
+                "stringValue": "arth-hook-test-group"
+              }
+            }
+          ]
+        },
+        "scopeSpans": [
+          {
+            "scope": {
+              "name": "arth.codex.observed-hooks"
+            },
+            "spans": [
+              {
+                "traceId": "2be7afafdf5acb04da296f840312d738",
+                "spanId": "66e39d9729d45d92",
+                "name": "codex.hook.SessionEnd",
+                "kind": 1,
+                "startTimeUnixNano": "1789927821089411000",
+                "endTimeUnixNano": "1789927821089411000",
+                "attributes": [
+                  {
+                    "key": "session.id",
+                    "value": {
+                      "stringValue": "arth-hook-persistence-proof"
+                    }
+                  },
+                  {
+                    "key": "event.type",
+                    "value": {
+                      "stringValue": "SessionEnd"
+                    }
+                  },
+                  {
+                    "key": "arth.harness",
+                    "value": {
+                      "stringValue": "codex-cli"
+                    }
+                  },
+                  {
+                    "key": "arth.observation",
+                    "value": {
+                      "stringValue": "hook-event"
+                    }
+                  },
+                  {
+                    "key": "arth.observe_only",
+                    "value": {
+                      "stringValue": "true"
+                    }
+                  },
+                  {
+                    "key": "tool.name",
+                    "value": {
+                      "stringValue": "exec_command"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

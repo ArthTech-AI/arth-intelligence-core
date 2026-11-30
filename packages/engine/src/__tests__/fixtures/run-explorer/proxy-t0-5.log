@@ -1,0 +1,30 @@
+2026-11-29T00:32:35-0800 start version=0.1.0 bind=127.0.0.1:4000 config=<scrubbed> admitted=cand-qwen38 subagents_only=True anthropic_upstream=https://api.anthropic.com
+2026-11-29T00:34:10-0800 HEAD /api/hello model=- upstream=anthropic status=200 duration_ms=106 bytes_in=0 bytes_out=0
+2026-11-29T00:36:05-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=115029 bytes_in=51453 bytes_out=3645 inline_system_folded=1
+2026-11-29T00:36:21-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=15657 bytes_in=52676 bytes_out=13452 inline_system_folded=1
+2026-11-29T00:36:33-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=11858 bytes_in=54464 bytes_out=3764 inline_system_folded=1
+2026-11-29T00:36:46-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=13281 bytes_in=55991 bytes_out=6203 inline_system_folded=1
+2026-11-29T00:36:59-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=13233 bytes_in=57218 bytes_out=7290 inline_system_folded=1
+2026-11-29T00:37:10-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=10123 bytes_in=58300 bytes_out=3296 inline_system_folded=1
+2026-11-29T00:37:28-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=18154 bytes_in=60857 bytes_out=7965 inline_system_folded=1
+2026-11-29T00:37:45-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=16796 bytes_in=63986 bytes_out=9213 inline_system_folded=1
+2026-11-29T00:38:15-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=30054 bytes_in=68780 bytes_out=28469 inline_system_folded=1
+2026-11-29T00:38:40-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=24991 bytes_in=71684 bytes_out=18893 inline_system_folded=1
+2026-11-29T00:38:58-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=18388 bytes_in=73502 bytes_out=11036 inline_system_folded=1
+2026-11-29T00:39:56-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=58194 bytes_in=76675 bytes_out=77405 inline_system_folded=1
+2026-11-29T00:40:28-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=31973 bytes_in=80535 bytes_out=38739 inline_system_folded=1
+2026-11-29T00:40:37-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=8724 bytes_in=82498 bytes_out=3930 inline_system_folded=1
+2026-11-29T00:40:59-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=21563 bytes_in=83049 bytes_out=19354 inline_system_folded=1
+2026-11-29T00:41:13-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=14119 bytes_in=85000 bytes_out=11263 inline_system_folded=1
+2026-11-29T00:41:47-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=33676 bytes_in=85736 bytes_out=19907 inline_system_folded=1
+2026-11-29T00:42:17-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=30186 bytes_in=88386 bytes_out=15981 inline_system_folded=1
+2026-11-29T00:42:34-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=16515 bytes_in=90199 bytes_out=5299 inline_system_folded=1
+2026-11-29T00:43:11-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=37429 bytes_in=91372 bytes_out=38870 inline_system_folded=1
+2026-11-29T00:43:31-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=20356 bytes_in=94281 bytes_out=10717 inline_system_folded=1
+2026-11-29T00:43:47-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=15760 bytes_in=95308 bytes_out=13001 inline_system_folded=1
+2026-11-29T00:44:38-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=51163 bytes_in=96321 bytes_out=72411 inline_system_folded=1
+2026-11-29T00:45:18-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=39156 bytes_in=99624 bytes_out=51904 inline_system_folded=1
+2026-11-29T00:45:36-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=18769 bytes_in=101903 bytes_out=15503 inline_system_folded=1
+2026-11-29T00:45:55-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=18710 bytes_in=103106 bytes_out=8859 inline_system_folded=1
+2026-11-29T00:46:10-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=14359 bytes_in=104626 bytes_out=11388 inline_system_folded=1
+2026-11-29T00:47:01-0800 POST /v1/messages model=cand-qwen38/qwen3.8-27b upstream=cand-qwen38 status=200 duration_ms=50902 bytes_in=105956 bytes_out=90813 inline_system_folded=1

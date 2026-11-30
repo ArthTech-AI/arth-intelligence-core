@@ -1,0 +1,31 @@
+{
+  "name": "arth",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Self-hosted AI development intelligence — know which AI tool works best, task by task, at what cost",
+  "packageManager": "pnpm@10.30.2",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "lint": "turbo lint",
+    "test": "turbo test --concurrency=1",
+    "typecheck": "turbo typecheck",
+    "clean": "turbo clean",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:push": "pnpm --filter @arth/engine db:push",
+    "db:studio": "pnpm --filter @arth/engine db:studio",
+    "db:seed": "pnpm --filter @arth/engine seed",
+    "docs:check": "pnpm --filter @arth/engine exec tsx ../../scripts/check-docs-drift.ts check",
+    "docs:snapshot": "pnpm --filter @arth/engine exec tsx ../../scripts/check-docs-drift.ts snapshot",
+    "binds:check": "pnpm --filter @arth/engine exec tsx ../../scripts/check-local-only-binds.ts",
+    "paths:check": "pnpm --filter @arth/engine exec tsx ../../scripts/check-personal-paths.ts"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.0",
+    "typescript": "^5.7.0"
+  }
+}

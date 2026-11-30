@@ -1,0 +1,134 @@
+# Arth Intelligence — local install
+# Usage: docker network create arth_shared   (once — shared with arth-memory/arth-router)
+#        docker compose -f docker-compose.production.yml up -d
+# Dashboard: http://localhost:3000
+# Engine:    http://localhost:4319 (also OTLP receiver for arth-memory + arth-router)
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: arthai-db
+    restart: unless-stopped
+    volumes: [arthai_data:/var/lib/postgresql/data]
+    environment:
+      POSTGRES_USER: arth
+      POSTGRES_PASSWORD: arth
+      POSTGRES_DB: arth_engine
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arth"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    image: arthai/intelligence:latest
+    container_name: arthai-intelligence
+    restart: unless-stopped
+    # LOCAL-ONLY by default: both ports bind to loopback, so nothing on your LAN
+    # can reach the dashboard, the engine, ingested prompts or the admin export.
+    # Auth is OFF by default (AUTH_ENABLED unset) and the admin export route is
+    # open while ARTH_ADMIN_TOKEN is unset. LAN access is not supported at
+    # launch; use an SSH tunnel (ssh -L 4319:127.0.0.1:4319 host) or your own
+    # reverse proxy.
+    ports:
+      - "127.0.0.1:4319:4319"
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    # The optional Claude Agent SDK lives here once installed (it is not in the
+    # image): docker exec arthai-intelligence arth-install-agent-sdk
+    volumes:
+      - arthai_agent_sdk:/opt/arth/agent-sdk
+    networks:
+      default: {}
+      # Shared network with arth-memory (arth_api:8000) and arth-router
+      # (arth_router:8600); both export OTLP to this engine on :4319.
+      # Create once: docker network create arth_shared
+      arth_shared:
+        aliases:
+          - arth_intelligence
+    environment:
+      DATABASE_URL: postgres://arth:arth@db:5432/arth_engine
+      ENGINE_PORT: "4319"
+      # Optional "Explain this session" grounded-LLM key — pass through whichever
+      # provider you use (host env → container). Absent = explain hides gracefully.
+      # Anthropic · OpenAI-compatible (incl. Ollama/Groq/OpenRouter) · Gemini · Bedrock(API key).
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OLLAMA_HOST: ${OLLAMA_HOST:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AWS_BEARER_TOKEN_BEDROCK: ${AWS_BEARER_TOKEN_BEDROCK:-}
+      AWS_REGION: ${AWS_REGION:-}
+      ARTH_EXPLAIN_PROVIDER: ${ARTH_EXPLAIN_PROVIDER:-}
+      ARTH_EXPLAIN_MODEL: ${ARTH_EXPLAIN_MODEL:-}
+      # DNS-rebinding guard: extra exact hostnames (comma-separated, no port or
+      # wildcard) the engine and dashboard accept as Host, e.g. a reverse proxy's
+      # public name. Unset = loopback (+ in-image container names) only.
+      ARTH_ALLOWED_HOSTS: ${ARTH_ALLOWED_HOSTS:-}
+
+      # ── arth-memory integration (optional) ──
+      # OFF by default: with ARTH_MEMORY_URL unset everything (sink, why-panels,
+      # sandbox env injection, run gates) stays silently off. On the arth_shared
+      # network the arth-memory API resolves as http://arth_api:8000. The JWT
+      # secret is arth-memory's AUTH_JWT_SECRET (Arth service-auth dialect).
+      ARTH_MEMORY_URL: ${ARTH_MEMORY_URL:-}
+      ARTH_MEMORY_JWT_SECRET: ${ARTH_MEMORY_JWT_SECRET:-}
+      # Public dashboard base used in provenance deep-links sent to arth-memory.
+      ARTH_DASHBOARD_URL: ${ARTH_DASHBOARD_URL:-}
+      # arth-router (Routing panel governance v2); router OTEL arrives on :4319.
+      ARTH_ROUTER_URL: ${ARTH_ROUTER_URL:-}
+      # GitHub pull_request webhook HMAC secret for immutable evaluation outcomes.
+      # Keep this in the host/secret manager; never commit a value.
+      GITHUB_EVALUATION_WEBHOOK_SECRET: ${GITHUB_EVALUATION_WEBHOOK_SECRET:-}
+
+      # ─────────────────────────────────────────────────────────────────────
+      # EXPERIMENTAL — Cloud Orchestrator (cloud calibrate / planning).
+      # OFF by default: with these unset the product behaves exactly as today.
+      # Uncomment ONE of the two shapes below to enable. See
+      # docs/external/cloud-orchestrator.md (self-host) and
+      # docs/internal/cloud-orchestrator-deployment.md (both shapes).
+      # ─────────────────────────────────────────────────────────────────────
+      #
+      # ── Shape A: SELF-HOST, single-tenant (Container executor, no AWS) ──
+      # Runs each calibrate/planning in a disposable docker sandbox on YOUR host.
+      # Requires the docker-socket mount below + the sandbox on the app network.
+      #   ARTH_ORCHESTRATE_ENABLED: "1"
+      #   ARTH_CLOUD_RUNS_ENABLED: "1"
+      #   ARTH_CLOUD_EXECUTOR: container
+      #   ARTH_CLOUD_SANDBOX_IMAGE: arthai/cloud-sandbox:latest
+      #   # Hub URL the sandbox calls back on. Put the sandbox on this compose
+      #   # network (ARTH_CLOUD_DOCKER_ARGS) so the "app" service name resolves.
+      #   ARTH_CLOUD_HUB_BASE: http://app:3000
+      #   ARTH_CLOUD_DOCKER_ARGS: "--network arth_default"
+      #   ARTH_GITHUB_TOKEN: ${ARTH_GITHUB_TOKEN:-}   # private-repo clone
+      #   ARTH_LICENSE_KEY: ${ARTH_LICENSE_KEY:-}     # toolkit activation
+      #   # ANTHROPIC_API_KEY above is reused for the sandbox's headless claude.
+      #
+      # ── Shape B: HOSTED SaaS, multi-tenant (AgentCore microVMs) — INTERNAL ──
+      # Sandboxes run in AWS Bedrock AgentCore (Firecracker). Requires deploy.py
+      # (ee/cloud-sandbox/agentcore) to provision a runtime + the AWS SDK installed.
+      #   ARTH_ORCHESTRATE_ENABLED: "1"
+      #   ARTH_CLOUD_RUNS_ENABLED: "1"
+      #   ARTH_CLOUD_EXECUTOR: agentcore
+      #   ARTH_AGENTCORE_RUNTIME_ARN: ${ARTH_AGENTCORE_RUNTIME_ARN:-}
+      #   AWS_REGION: ${AWS_REGION:-us-east-1}
+      #   ARTH_CLOUD_HUB_BASE: ${ARTH_CLOUD_HUB_BASE:-}   # MUST be publicly reachable
+
+    # Shape A only — lets the Hub launch sandbox containers on the host's Docker.
+    # SECURITY: a mounted docker socket is host-ROOT-equivalent: anyone who can
+    # drive the dashboard can run any container on this host. Safe only with
+    # the loopback (127.0.0.1:) port binding above and a single-tenant
+    # self-host running your own repos. NEVER combine it with a LAN/public
+    # port binding. NOT for multi-tenant.
+    # (add to the app volumes list above)
+    #   - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  arthai_data:
+  arthai_agent_sdk:
+
+networks:
+  arth_shared:
+    external: true

@@ -1,0 +1,117 @@
+[
+  {
+    "spanId": "ss-001",
+    "traceId": "trace-ss-001",
+    "parentSpanId": null,
+    "seq": 1,
+    "name": "session.start",
+    "eventType": "session.start",
+    "agentName": null,
+    "agentCostTier": null,
+    "taskSubject": null,
+    "durationMs": 72000,
+    "startNs": "1700000000000000000",
+    "endNs": "1700000072000000000",
+    "attributes": {
+      "session.id": "ss-session-001",
+      "skill.name": "pr"
+    }
+  },
+  {
+    "spanId": "ss-002",
+    "traceId": "trace-ss-001",
+    "parentSpanId": "ss-001",
+    "seq": 2,
+    "name": "user.prompt",
+    "eventType": "user.prompt",
+    "agentName": "claude-code",
+    "agentCostTier": "medium",
+    "taskSubject": null,
+    "durationMs": 100,
+    "startNs": "1700000000100000000",
+    "endNs": "1700000000200000000",
+    "attributes": {
+      "session.id": "ss-session-001",
+      "skill.name": "pr",
+      "user.prompt_teaser": "Open a PR for the auth fix",
+      "user.prompt_full": "Open a PR for the auth middleware fix we just shipped"
+    }
+  },
+  {
+    "spanId": "ss-003",
+    "traceId": "trace-ss-001",
+    "parentSpanId": "ss-001",
+    "seq": 3,
+    "name": "agent.start",
+    "eventType": null,
+    "agentName": "claude-code",
+    "agentCostTier": "medium",
+    "taskSubject": "open PR",
+    "durationMs": 71000,
+    "startNs": "1700000000500000000",
+    "endNs": "1700000071500000000",
+    "attributes": {
+      "session.id": "ss-session-001",
+      "skill.name": "pr",
+      "agent.name": "claude-code"
+    }
+  },
+  {
+    "spanId": "ss-004",
+    "traceId": "trace-ss-001",
+    "parentSpanId": "ss-003",
+    "seq": 4,
+    "name": "tool.use",
+    "eventType": null,
+    "agentName": "claude-code",
+    "agentCostTier": "medium",
+    "taskSubject": null,
+    "durationMs": 3000,
+    "startNs": "1700000010000000000",
+    "endNs": "1700000013000000000",
+    "attributes": {
+      "session.id": "ss-session-001",
+      "skill.name": "pr",
+      "tool.name": "bash",
+      "tool.success": true
+    }
+  },
+  {
+    "spanId": "ss-005",
+    "traceId": "trace-ss-001",
+    "parentSpanId": "ss-003",
+    "seq": 5,
+    "name": "tool.use",
+    "eventType": null,
+    "agentName": "claude-code",
+    "agentCostTier": "medium",
+    "taskSubject": null,
+    "durationMs": 5000,
+    "startNs": "1700000013000000000",
+    "endNs": "1700000018000000000",
+    "attributes": {
+      "session.id": "ss-session-001",
+      "skill.name": "pr",
+      "tool.name": "gh_pr_create",
+      "tool.success": true
+    }
+  },
+  {
+    "spanId": "ss-006",
+    "traceId": "trace-ss-001",
+    "parentSpanId": "ss-001",
+    "seq": 6,
+    "name": "session.end",
+    "eventType": "session.end",
+    "agentName": null,
+    "agentCostTier": null,
+    "taskSubject": null,
+    "durationMs": 50,
+    "startNs": "1700000071950000000",
+    "endNs": "1700000072000000000",
+    "attributes": {
+      "session.id": "ss-session-001",
+      "skill.name": "pr"
+    }
+  }
+]

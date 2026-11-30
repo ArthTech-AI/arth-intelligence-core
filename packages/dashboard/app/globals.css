@@ -1,0 +1,220 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-surface: #18181b;      /* zinc-900 */
+  --color-surface-alt: #27272a;  /* zinc-800 */
+  --color-border: #3f3f46;       /* zinc-700 */
+  --color-accent: #6366f1;       /* indigo-500 */
+  --color-accent-hover: #818cf8; /* indigo-400 */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* Dark mode base */
+body {
+  background: #09090b; /* zinc-950 */
+  color: #f4f4f5;      /* zinc-100 */
+  font-family: var(--font-sans);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #52525b;
+}
+
+/* Selection */
+::selection {
+  background: rgba(99, 102, 241, 0.3);
+  color: #fff;
+}
+
+/* Health bar */
+.health-bar {
+  height: 6px;
+  background: #27272a;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.health-bar-fill {
+  height: 100%;
+  transition: width 0.5s ease;
+}
+
+/* Page load animation */
+@keyframes enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-enter {
+  animation: enter 0.2s ease-out;
+}
+
+/* Legacy fade-in alias */
+.fade-in {
+  animation: enter 0.3s ease-out;
+}
+
+/* Active session indicator */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* Legacy pulse alias */
+.pulse {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* Waterfall expand/collapse via CSS grid rows */
+.waterfall-row-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.18s ease-out;
+}
+.waterfall-row-content.expanded {
+  grid-template-rows: 1fr;
+}
+.waterfall-row-content > * {
+  overflow: hidden;
+}
+
+/* Swimlane category header collapse */
+.swimlane-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.18s ease-out;
+}
+.swimlane-body.collapsed {
+  grid-template-rows: 0fr;
+}
+.swimlane-body > * {
+  overflow: hidden;
+}
+
+/* Span bar gradient colors */
+.span-bar-session  { background: linear-gradient(90deg, #38bdf8cc, #0ea5e9cc); box-shadow: inset 0 0 0 1px #7dd3fc40; }
+.span-bar-user     { background: linear-gradient(90deg, #e879f9cc, #d946efcc); box-shadow: inset 0 0 0 1px #f0abfc40; }
+.span-bar-agent    { background: linear-gradient(90deg, #a78bfacc, #8b5cf6cc); box-shadow: inset 0 0 0 1px #c4b5fd40; }
+.span-bar-task     { background: linear-gradient(90deg, #fbbf24cc, #f59e0bcc); box-shadow: inset 0 0 0 1px #fde68a40; }
+.span-bar-tool     { background: linear-gradient(90deg, #34d399cc, #10b981cc); box-shadow: inset 0 0 0 1px #6ee7b740; }
+.span-bar-tool-err { background: linear-gradient(90deg, #fb7185cc, #f43f5ecc); box-shadow: inset 0 0 0 1px #fda4af40; }
+.span-bar-perm     { background: linear-gradient(90deg, #fb923ccc, #f97316cc); box-shadow: inset 0 0 0 1px #fdba7440; }
+.span-bar-default  { background: linear-gradient(90deg, #71717acc, #52525bcc); box-shadow: inset 0 0 0 1px #a1a1aa40; }
+
+/* Hover glow effects */
+.span-bar-session:hover  { box-shadow: 0 0 12px #38bdf840, inset 0 0 0 1px #7dd3fc60; }
+.span-bar-user:hover     { box-shadow: 0 0 12px #e879f940, inset 0 0 0 1px #f0abfc60; }
+.span-bar-agent:hover    { box-shadow: 0 0 12px #a78bfa40, inset 0 0 0 1px #c4b5fd60; }
+.span-bar-task:hover     { box-shadow: 0 0 12px #fbbf2440, inset 0 0 0 1px #fde68a60; }
+.span-bar-tool:hover     { box-shadow: 0 0 12px #34d39940, inset 0 0 0 1px #6ee7b760; }
+.span-bar-tool-err:hover { box-shadow: 0 0 12px #fb718540, inset 0 0 0 1px #fda4af60; }
+.span-bar-perm:hover     { box-shadow: 0 0 12px #fb923c40, inset 0 0 0 1px #fdba7460; }
+
+/* Shimmer skeleton */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #27272a 25%, #3f3f46 50%, #27272a 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* Span arrival (used in live waterfall) */
+@keyframes span-arrive {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.span-arrive {
+  animation: span-arrive 0.15s ease-out;
+}
+
+/* Tooltip fade-in */
+@keyframes tooltip-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.tooltip-in {
+  animation: tooltip-in 0.12s ease-out;
+}
+
+/* Agent detail drawer slide-in */
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.animate-slide-in-right {
+  animation: slide-in-right 0.22s ease-out;
+}
+
+/* Active node throb — used on the AgentNode card when status === "active".
+   Pulses both border-color and a soft outer glow so users can spot the running
+   work unit at a glance. Respects prefers-reduced-motion. */
+@keyframes pulse-border {
+  0%, 100% {
+    border-color: rgba(96, 165, 250, 0.45);   /* blue-400 / 45% */
+    box-shadow:
+      0 0 0 1px rgba(59, 130, 246, 0.30),
+      0 0 18px 0 rgba(59, 130, 246, 0.20);
+  }
+  50% {
+    border-color: rgba(96, 165, 250, 0.95);   /* blue-400 / 95% */
+    box-shadow:
+      0 0 0 1px rgba(59, 130, 246, 0.55),
+      0 0 26px 4px rgba(59, 130, 246, 0.40);
+  }
+}
+.animate-pulse-border {
+  animation: pulse-border 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-border { animation: none; }
+}
+
+/* Active phase header dot — same blue, slightly faster, just the dot. */
+@keyframes throb-dot {
+  0%, 100% { transform: scale(1);    opacity: 0.7; }
+  50%      { transform: scale(1.35); opacity: 1;   }
+}
+.animate-throb-dot {
+  animation: throb-dot 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-throb-dot { animation: none; }
+}
+
+/* Numeric mono */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .waterfall-row-content,
+  .swimlane-body,
+  .skeleton,
+  .span-arrive,
+  .tooltip-in,
+  .animate-enter,
+  .animate-slide-in-right,
+  .fade-in {
+    animation: none;
+    transition: none;
+  }
+}

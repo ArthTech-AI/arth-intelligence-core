@@ -1,0 +1,35 @@
+{
+  "name": "@arth/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "arth": "./dist/index.js"
+  },
+  "exports": {
+    "./program": "./src/program.ts",
+    "./commands/*": "./src/commands/*.ts"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@arth/engine": "workspace:*",
+    "@arth/shared": "workspace:*",
+    "@inquirer/prompts": "^7.10.1",
+    "chalk": "^5.4.0",
+    "commander": "^13.0.0",
+    "drizzle-orm": "^0.38.0",
+    "ora": "^8.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

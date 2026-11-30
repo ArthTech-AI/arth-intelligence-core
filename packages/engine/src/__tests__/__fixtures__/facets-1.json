@@ -1,0 +1,13 @@
+{
+  "underlying_goal": "Fix authentication bug and create PR",
+  "goal_categories": {
+    "debugging_investigation": 2,
+    "code_fix": 1,
+    "pr_creation_and_merge": 2
+  },
+  "outcome": "mostly_achieved",
+  "claude_helpfulness": "essential",
+  "session_type": "multi_task",
+  "friction_counts": { "slow_response": 1 },
+  "session_id": "abc-session-001"
+}

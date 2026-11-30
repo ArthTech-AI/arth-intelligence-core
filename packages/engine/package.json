@@ -1,0 +1,55 @@
+{
+  "name": "@arth/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "clean": "rm -rf dist",
+    "test": "vitest run",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "db:generate": "drizzle-kit generate",
+    "seed": "tsx src/scripts/seed.ts",
+    "backfill:otel": "tsx src/scripts/backfill-otel.ts",
+    "server": "tsx src/server-main.ts",
+    "server:prod": "node dist/server-main.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.81.0",
+    "@arth/shared": "workspace:*",
+    "@hono/node-server": "^1.19.14",
+    "dotenv": "^16.4.0",
+    "drizzle-kit": "^0.30.0",
+    "drizzle-orm": "^0.38.0",
+    "eventemitter3": "^5.0.0",
+    "hono": "^4.12.14",
+    "nanoid": "^5.0.0",
+    "postgres": "^3.4.0",
+    "protobufjs": "^7.6.5"
+  },
+  "devDependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.2.138",
+    "@types/node": "^22.0.0",
+    "@vitest/coverage-v8": "^3.0.0",
+    "fast-check": "^4.8.0",
+    "tsup": "^8.4.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

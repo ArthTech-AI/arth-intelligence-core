@@ -1,0 +1,12 @@
+# Code owners for this repository: the maintainers listed in GOVERNANCE.md.
+# Syntax: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+*                       @pganapathy80 @mudy @attaluri1210
+
+# Licence, notices and policy files need a maintainer review.
+/LICENSE                @pganapathy80 @mudy @attaluri1210
+/LICENSES/              @pganapathy80 @mudy @attaluri1210
+/NOTICE                 @pganapathy80 @mudy @attaluri1210
+/REUSE.toml             @pganapathy80 @mudy @attaluri1210
+/SECURITY.md            @pganapathy80 @mudy @attaluri1210
+/.github/               @pganapathy80 @mudy @attaluri1210

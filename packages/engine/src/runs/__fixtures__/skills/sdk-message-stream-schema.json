@@ -1,0 +1,77 @@
+{
+  "_meta": {
+    "description": "SDK message stream schema derived from sdk.d.ts type analysis",
+    "capturedAt": "2026-05-09",
+    "captureMethod": "type-analysis",
+    "source": "node_modules/@anthropic-ai/claude-agent-sdk/sdk.d.ts",
+    "note": "Live fixtures require ANTHROPIC_API_KEY — see hook-shapes.spike.ts"
+  },
+  "message_types": {
+    "system_init": {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "string",
+      "uuid": "UUID",
+      "cwd": "string",
+      "tools": ["string"],
+      "mcp_servers": [{ "name": "string", "status": "string" }],
+      "model": "string",
+      "permissionMode": "string"
+    },
+    "assistant_message": {
+      "type": "assistant",
+      "message": {
+        "id": "string",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          { "type": "text", "text": "string" },
+          { "type": "tool_use", "id": "string", "name": "string", "input": {} }
+        ],
+        "model": "string",
+        "stop_reason": "string"
+      },
+      "session_id": "string",
+      "uuid": "UUID"
+    },
+    "tool_result": {
+      "type": "tool_result",
+      "tool_use_id": "string",
+      "content": "string | object",
+      "is_error": "boolean | undefined"
+    },
+    "result": {
+      "type": "result",
+      "subtype": "success | error_max_turns | error_during_execution",
+      "duration_ms": "number",
+      "duration_api_ms": "number",
+      "is_error": "boolean",
+      "num_turns": "number",
+      "session_id": "string",
+      "total_cost_usd": "number",
+      "usage": {
+        "input_tokens": "number",
+        "output_tokens": "number",
+        "cache_creation_input_tokens": "number",
+        "cache_read_input_tokens": "number"
+      },
+      "uuid": "UUID"
+    },
+    "system_plugin_install": {
+      "type": "system",
+      "subtype": "plugin_install",
+      "status": "started | installed | failed | completed",
+      "name": "string | undefined",
+      "error": "string | undefined",
+      "uuid": "UUID",
+      "session_id": "string"
+    }
+  },
+  "key_observations": {
+    "session_id_location": "Present on all message types. Use SessionStart hook to capture it early.",
+    "cost_location": "result.total_cost_usd — aggregate. PostToolUse.duration_ms per-tool timing.",
+    "tool_events": "tool_use in assistant.message.content; tool results in tool_result messages. Both also fire hooks.",
+    "non_interactive_mode": "Set CLAUDE_AUTOPILOT=1 in env to suppress AskUserQuestion prompts in skills.",
+    "elicitation_vs_hook": "AskUserQuestion uses MCP Elicitation protocol — use onElicitation callback in Options, not a hook."
+  }
+}

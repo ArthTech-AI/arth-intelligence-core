@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "bundle": "prime@arthai",
+    "version": "1.0.127",
+    "command": "ship",
+    "mode": "default",
+    "source": "~/.claude/plugins/cache/arthai/prime/1.0.127/commands/ship.md",
+    "capturedAt": "2026-05-09",
+    "captureMethod": "frontmatter-extraction"
+  },
+  "name": "ship",
+  "description": "Use when the user wants to commit, push, and create a PR in one command. Shortcut for the full ship workflow — stages, commits, pushes, and opens a GitHub PR.",
+  "priority": 50,
+  "flags": [
+    { "name": "message", "type": "text", "description": "Optional commit message. If omitted, auto-generated from diff." }
+  ]
+}

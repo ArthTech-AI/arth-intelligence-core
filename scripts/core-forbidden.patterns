@@ -1,0 +1,78 @@
+# ee-seams Phase 2c: what must never ship in the CORE edition.
+#
+# Read by scripts/check-image-layers.py --patterns-file (core image scan) and by
+# scripts/check-open-cli-bundle.mjs (the open arth.mjs). Format, one rule per line:
+#   forbid-path <glob>      fnmatch on image member paths (image scan only)
+# The Claude Agent SDK is OPTIONAL and never in the core image (owner decision
+# 2026-11-30: not redistributed; the user installs it into the agent-SDK volume
+# with `docker exec arthai-intelligence arth-install-agent-sdk`). Gating since
+# the follow-up to ee-seams 2c (was report-only in 2c). Covers the package, its
+# per-platform binary packages, and pnpm's store entries. The package NAME as a
+# string is fine (the engine's loader names it), so this is path-only.
+forbid-path */node_modules/@anthropic-ai/claude-agent-sdk
+forbid-path */node_modules/@anthropic-ai/claude-agent-sdk/*
+forbid-path */node_modules/@anthropic-ai/claude-agent-sdk-*
+forbid-path */node_modules/.pnpm/@anthropic-ai+claude-agent-sdk*
+
+#   forbid-bytes-hex <hex>  bytes that must not appear (hex, so a secret-ish literal is
+#                           never stored here in clear; the comment above each says what it is)
+#
+forbid-path app/ee
+forbid-path app/ee/*
+forbid-path */packages/dashboard/.ee
+forbid-path */packages/dashboard/.ee/*
+forbid-path */packages/dashboard/app/(ee)
+forbid-path */packages/dashboard/app/(ee)/*
+forbid-path */node_modules/@aws-sdk/*
+forbid-path */node_modules/@arth/ee-cloud
+forbid-path */node_modules/@arth/ee-cloud/*
+
+# ee build marker (full literal; hex only so this file never holds it)
+forbid-bytes-hex 415254485f45455f4d41524b45525f76313a62333361393064632d333936342d343466352d613136652d613165326238323235393137
+# ee marker prefix
+forbid-bytes-hex 415254485f45455f4d41524b45525f7631
+# @arth/ee-cloud
+forbid-bytes-hex 40617274682f65652d636c6f7564
+# ee/packages/cloud
+forbid-bytes-hex 65652f7061636b616765732f636c6f7564
+# ee/dashboard/
+forbid-bytes-hex 65652f64617368626f6172642f
+# registerCloudSetupCommand
+forbid-bytes-hex 7265676973746572436c6f75645365747570436f6d6d616e64
+# runCloudSetup
+forbid-bytes-hex 72756e436c6f75645365747570
+# teamAuthExtension
+forbid-bytes-hex 7465616d41757468457874656e73696f6e
+# registerTeam
+forbid-bytes-hex 72656769737465725465616d
+# createCloudRun
+forbid-bytes-hex 637265617465436c6f756452756e
+# ControlRoomLive
+forbid-bytes-hex 436f6e74726f6c526f6f6d4c697665
+# CancelRunButton
+forbid-bytes-hex 43616e63656c52756e427574746f6e
+# AgentCoreExecutor
+forbid-bytes-hex 4167656e74436f72654578656375746f72
+# bedrock-agentcore
+forbid-bytes-hex 626564726f636b2d6167656e74636f7265
+# ECRClient
+forbid-bytes-hex 454352436c69656e74
+# ECSClient
+forbid-bytes-hex 454353436c69656e74
+# the cloud-setup command name, quoted as commander registers it
+forbid-bytes-hex 22636c6f75642d736574757022
+# AWS, specific (not the generic "@aws-sdk/" / "amazonaws.com": third-party drivers we do
+# not use name those, e.g. drizzle-orm aws-data-api, and the Explain route calls the
+# user-chosen Bedrock LLM endpoint). No @aws-sdk package may be INSTALLED: see forbid-path above.
+# @aws-sdk/client-bedrock-agentcore
+forbid-bytes-hex 406177732d73646b2f636c69656e742d626564726f636b2d6167656e74636f7265
+# @aws-sdk/client-ecs
+forbid-bytes-hex 406177732d73646b2f636c69656e742d656373
+# @aws-sdk/client-ecr
+forbid-bytes-hex 406177732d73646b2f636c69656e742d656372
+# dkr.ecr.
+forbid-bytes-hex 646b722e6563722e
+# aws-actions/
+forbid-bytes-hex 6177732d616374696f6e732f
+# EE_MARKER (the identifier, beside its value above)
+forbid-bytes-hex 45455f4d41524b4552

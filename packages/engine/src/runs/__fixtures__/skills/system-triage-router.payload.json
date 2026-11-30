@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "kind": "system",
+    "hook_event_name": "UserPromptSubmit",
+    "source": "triage-router hook (fires on every UserPromptSubmit)",
+    "bundle": "prime@arthai",
+    "capturedAt": "2026-05-10",
+    "captureMethod": "type-schema + live session observation",
+    "notes": "The triage-router hook fires on UserPromptSubmit. In CLAUDE_AUTOPILOT=1 mode the hook runs but its output is suppressed from interactive display. The hook classifies the user prompt and returns a routing decision. The orchestrate parser tags output from system hooks as kind='system' distinct from skill output."
+  },
+  "payload": {
+    "session_id": "5aaeb6ae-b74c-4d05-a296-d7d848b85800",
+    "transcript_path": "~/.claude/projects/<hash>/sessions/<uuid>.jsonl",
+    "cwd": "/path/to/project",
+    "permission_mode": "acceptEdits",
+    "effort": {
+      "level": "high"
+    },
+    "hook_event_name": "UserPromptSubmit",
+    "prompt": "/planning my-feature --fast -- Build an OAuth page"
+  },
+  "hook_output_shape": {
+    "continue": true,
+    "suppressOutput": false,
+    "routing_decision": "SPEED=4 → /planning skill via prime bundle"
+  },
+  "classification": {
+    "kind": "system",
+    "parser_behavior": "Classify as kind='system' in narration stream. Do not bubble to narrator timeline as skill output."
+  }
+}

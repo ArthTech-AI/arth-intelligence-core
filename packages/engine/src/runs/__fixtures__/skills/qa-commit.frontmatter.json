@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "bundle": "prime@arthai",
+    "version": "1.0.127",
+    "command": "qa",
+    "mode": "commit",
+    "source": "~/.claude/plugins/cache/arthai/prime/1.0.127/commands/qa.md",
+    "capturedAt": "2026-05-09",
+    "captureMethod": "frontmatter-extraction"
+  },
+  "name": "qa",
+  "description": "Run QA checks. Usage: /qa (commit), /qa full (comprehensive), /qa staging (deployed), /qa prod (read-only).",
+  "verifier-hints": "{\"input\":[\"code\"],\"output\":[\"test-files\"],\"checks\":[\"test-files-in-diff\"]}",
+  "priority": 55,
+  "trigger": "run tests|test suite|qa|check quality|validate|verify|are tests passing",
+  "flags": [
+    { "name": "commit", "type": "choice", "choices": ["commit", "full", "staging", "prod"], "description": "QA mode. Default: commit" }
+  ],
+  "mode": "commit",
+  "mode_description": "git diff HEAD~1. Targeted checks on changed files only. 2-4 agents, 5-8 scenarios (~1-3 min)"
+}
