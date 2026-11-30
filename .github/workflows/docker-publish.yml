@@ -109,7 +109,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       # The personal-path scan skips the base image's layers by diff ID, so the
       # same base must be in the local daemon (pulled just before the build).
       - name: Pull the base image
