@@ -39,7 +39,7 @@ Six scenarios. Pick the one that matches where you are.
 
 | Layer | Repo | Where | What It Does |
 |-------|------|-------|--------------|
-| **claude-agents** | `ArthTech-AI/arth-sarathi` | `~/.claude-agents/` | 18 agents, 15 skills, 13 hooks — the reusable AI toolkit |
+| **claude-agents** | `ArthTech-AI/sarathi` | `~/.claude-agents/` | 18 agents, 15 skills, 13 hooks — the reusable AI toolkit |
 | **arth** | `ArthTech-AI/arth-intelligence-core` | `~/arth/` | CLI + engine + dashboard — scoring, comparison, recommendations |
 | **clade** | (inside arth) | `~/arth/packages/clade/` | Translates toolkit to Cursor, Codex, Kiro, Gemini formats |
 
@@ -185,7 +185,7 @@ You have nothing. You want everything working.
 
 ```bash
 # ── 1. Clone repos ──────────────────────────────────────────
-git clone https://github.com/ArthTech-AI/arth-sarathi.git ~/.claude-agents
+git clone https://github.com/ArthTech-AI/sarathi.git ~/.claude-agents
 git clone git@github.com:ArthTech-AI/arth-intelligence-core.git ~/arth
 
 # ── 2. Build arth ───────────────────────────────────────────
@@ -443,7 +443,7 @@ cd ~/arth && node packages/cli/dist/index.js start
 
 ```bash
 # Clone the toolkit
-git clone https://github.com/ArthTech-AI/arth-sarathi.git ~/.claude-agents
+git clone https://github.com/ArthTech-AI/sarathi.git ~/.claude-agents
 
 # Install into your project
 cd ~/my-project && ~/.claude-agents/install.sh .

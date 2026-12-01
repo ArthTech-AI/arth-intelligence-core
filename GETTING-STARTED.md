@@ -840,7 +840,7 @@ Verify: `docker ps | grep arth-db` should show the container running.
 
 ```bash
 # Install the toolkit
-git clone https://github.com/ArthTech-AI/arth-sarathi.git ~/.claude-agents
+git clone https://github.com/ArthTech-AI/sarathi.git ~/.claude-agents
 
 # Or set a custom path
 export CLAUDE_AGENTS_PATH=/path/to/your/toolkit

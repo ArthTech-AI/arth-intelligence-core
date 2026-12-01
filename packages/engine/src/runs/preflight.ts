@@ -56,7 +56,7 @@ const PHASE_BUNDLE_MAP: Record<string, string[]> = {
 };
 
 const BUNDLE_INSTALL_COMMANDS: Record<string, string> = {
-  prime: "/plugin install prime@arth-sarathi",
+  prime: "/plugin install prime@sarathi",
 };
 
 // ---------------------------------------------------------------------------
@@ -111,7 +111,7 @@ export async function runPreflight(
         name: required,
         install_command:
           BUNDLE_INSTALL_COMMANDS[required] ??
-          `/plugin install ${required}@arth-sarathi`,
+          `/plugin install ${required}@sarathi`,
         detail: `Bundle '${required}' is not installed. Install it with the command above.`,
       });
     }

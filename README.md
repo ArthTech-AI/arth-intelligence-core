@@ -18,7 +18,7 @@ It lists each session with its cost, tokens, the tools it used and how long it t
 
 ## Quickstart
 
-You need Docker running, and [Arth Sarathi](https://github.com/ArthTech-AI/arth-sarathi) installed in Claude Code.
+You need Docker running, and [Arth Sarathi](https://github.com/ArthTech-AI/sarathi) installed in Claude Code.
 
 1. In Claude Code, run `/otel-setup` and choose **Local**.
 2. Quit Claude Code and start it again, so that it reads its new OTEL settings.

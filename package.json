@@ -1,7 +1,7 @@
 {
   "name": "arth",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Self-hosted AI development intelligence — know which AI tool works best, task by task, at what cost",
   "packageManager": "pnpm@10.30.2",
   "engines": {

@@ -18,7 +18,7 @@ Something went wrong? See [Docker is not running](#docker-is-not-running).
 
 ## Step 2: Run the setup
 
-In Claude Code (with [Arth Sarathi](https://github.com/ArthTech-AI/arth-sarathi) installed), type:
+In Claude Code (with [Arth Sarathi](https://github.com/ArthTech-AI/sarathi) installed), type:
 
 ```text
 /otel-setup
@@ -110,7 +110,7 @@ Your data stays in the volume across updates.
 ## Stop or remove it
 
 - Stop, keep data: `docker compose -f ~/.arthai/docker-compose.yml down`
-- Remove everything, including the settings in Claude Code and the data: follow [uninstall](https://github.com/ArthTech-AI/arth-sarathi/blob/main/docs/uninstall.md).
+- Remove everything, including the settings in Claude Code and the data: follow [uninstall](https://github.com/ArthTech-AI/sarathi/blob/main/docs/uninstall.md).
 
 ## If something goes wrong
 
