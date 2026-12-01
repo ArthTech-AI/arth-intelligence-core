@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@inquirer/prompts": "^7.0.0",
-    "chalk": "^5.4.0",
+    "chalk": "^6.0.1",
     "ora": "^8.2.0"
   },
   "devDependencies": {

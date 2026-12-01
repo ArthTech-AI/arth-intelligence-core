@@ -21,7 +21,7 @@
     "@arth/engine": "workspace:*",
     "@arth/shared": "workspace:*",
     "@inquirer/prompts": "^7.10.1",
-    "chalk": "^5.4.0",
+    "chalk": "^6.0.1",
     "commander": "^13.0.0",
     "drizzle-orm": "^0.38.0",
     "ora": "^8.2.0"
