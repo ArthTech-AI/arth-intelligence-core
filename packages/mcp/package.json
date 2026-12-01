@@ -17,7 +17,7 @@
     "@arth/shared": "workspace:*",
     "@arth/engine": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.0.0",
-    "dotenv": "^16.4.0",
+    "dotenv": "^18.0.10",
     "drizzle-orm": "^0.38.0",
     "postgres": "^3.4.0",
     "zod": "^3.0.0"
