@@ -20,10 +20,7 @@ import { getSessionMarkers } from "@/lib/queries-sessions";
 import type { SessionSegmentRow } from "@/lib/sessions-shared";
 import { composeSessionSummary } from "@/lib/session-summary";
 import { InsightsStrip } from "@/components/sessions/insights-strip";
-import { getDb } from "@/lib/db";
-import { sql as drizzleSql } from "drizzle-orm";
-import { metrics } from "@/lib/traces-schema";
-import { CostBreakdown, type CostBreakdownData } from "@/components/sessions/cost-breakdown";
+import { CostBreakdown } from "@/components/sessions/cost-breakdown";
 import { OwnerCostCrosstab } from "@/components/sessions/owner-cost-crosstab";
 import {
   getSessionOwnerCostRollup,
@@ -32,6 +29,7 @@ import {
   deriveOwnerRollupFromDag,
   getSessionHasNativeCost,
   getSessionUnpricedModels,
+  getSessionCostBreakdown,
 } from "@/lib/queries-cost-rollup";
 import { SkillCostBreakdown } from "@/components/sessions/skill-cost-breakdown";
 import { ExplainSessionButton } from "@/components/sessions/explain-session-button";
@@ -80,63 +78,6 @@ const PHASE_PILL: Record<string, string> = {
   review: "text-sky-300 bg-sky-500/10 border-sky-500/30",
   other:  "text-zinc-300 bg-zinc-800/60 border-zinc-700",
 };
-
-// ─── Cost breakdown query (SC-6 / SC-9) ──────────────────────────────────────
-// Only runs for claude-code sessions. Returns null for all other service types.
-
-async function getSessionCostBreakdown(sessionId: string): Promise<CostBreakdownData | null> {
-  try {
-    const db = getDb();
-
-    const serviceRows = await db
-      .select({
-        serviceName: metrics.serviceName,
-      })
-      .from(metrics)
-      .where(
-        drizzleSql`${metrics.sessionIdAttr} = ${sessionId} AND ${metrics.serviceName} IS NOT NULL`,
-      )
-      .limit(1);
-
-    const serviceName = serviceRows[0]?.serviceName ?? null;
-    if (serviceName !== "claude-code") return null;
-
-    const rows = await db
-      .select({
-        query_source: drizzleSql<string>`COALESCE(${metrics.attributes}->>'query_source', 'unknown')`,
-        model: metrics.model,
-        cost_usd: drizzleSql<number | null>`SUM(COALESCE(${metrics.valueDouble}, ${metrics.valueInt}::float)) FILTER (WHERE ${metrics.metricName} = 'claude_code.cost.usage')`,
-        tokens_in: drizzleSql<number | null>`SUM(COALESCE(${metrics.valueDouble}, ${metrics.valueInt}::float)) FILTER (WHERE ${metrics.metricName} LIKE '%input%' OR ${metrics.metricName} LIKE '%prompt%')`,
-        tokens_out: drizzleSql<number | null>`SUM(COALESCE(${metrics.valueDouble}, ${metrics.valueInt}::float)) FILTER (WHERE ${metrics.metricName} LIKE '%output%' OR ${metrics.metricName} LIKE '%completion%')`,
-        calls: drizzleSql<number | null>`COUNT(*) FILTER (WHERE ${metrics.metricName} = 'claude_code.cost.usage')`,
-      })
-      .from(metrics)
-      .where(drizzleSql`${metrics.sessionIdAttr} = ${sessionId} AND ${metrics.serviceName} = 'claude-code'`)
-      .groupBy(
-        drizzleSql`COALESCE(${metrics.attributes}->>'query_source', 'unknown')`,
-        metrics.model,
-      )
-      .limit(50);
-
-    if (rows.length === 0) {
-      return { service_name: "claude-code", rows: [] };
-    }
-
-    return {
-      service_name: "claude-code",
-      rows: rows.map((r) => ({
-        query_source: (r.query_source as string) || "unknown",
-        model: r.model,
-        cost_usd: r.cost_usd ?? null,
-        tokens_in: r.tokens_in ?? null,
-        tokens_out: r.tokens_out ?? null,
-        calls: r.calls ? Number(r.calls) : null,
-      })),
-    };
-  } catch {
-    return null;
-  }
-}
 
 // ─── Panel ────────────────────────────────────────────────────────────────────
 

@@ -87,6 +87,26 @@ const CC_BUILTIN_SKILLS: ReadonlySet<string> = new Set([
   "explain",
 ]);
 
+// ─── CC local / control commands (#296) ──────────────────────────────────────
+// Slash commands Claude Code handles itself (settings, context, session control).
+// They are not work: a transcript line `<command-name>/model</command-name>` must
+// never start a "skill" unit or receive cost. Bare names, as typed after "/".
+
+const CC_LOCAL_COMMANDS: ReadonlySet<string> = new Set([
+  "add-dir", "agents", "bashes", "bug", "clear", "compact", "config", "context",
+  "cost", "doctor", "exit", "export", "fast", "feedback", "help", "hooks", "ide",
+  "keybindings", "login", "logout", "mcp", "memory", "model", "output-style",
+  "permissions", "plugin", "privacy-settings", "quit", "release-notes", "resume",
+  "rewind", "status", "statusline", "terminal-setup", "theme", "todos", "upgrade",
+  "usage", "vim",
+]);
+
+/** True for a Claude Code local/control slash command (e.g. "model", "/compact"); never a skill. */
+export function isCcLocalCommand(name: string | null | undefined): boolean {
+  if (!name) return false;
+  return CC_LOCAL_COMMANDS.has(name.trim().replace(/^\//, ""));
+}
+
 // ─── Combined Set (union, for single-call lookup) ────────────────────────────
 
 const CC_BUILTINS: ReadonlySet<string> = new Set([
@@ -133,7 +153,7 @@ export function looksLikeCcNativeTool(name: string): boolean {
 
 // ─── Exported sets (for tests / serialization) ────────────────────────────────
 
-export { CC_NATIVE_TOOLS, CC_BUILTIN_SKILLS, CC_BUILTINS };
+export { CC_NATIVE_TOOLS, CC_BUILTIN_SKILLS, CC_BUILTINS, CC_LOCAL_COMMANDS };
 
 // ─── Registry metadata ────────────────────────────────────────────────────────
 

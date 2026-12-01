@@ -49,6 +49,13 @@ function fmtCount(v: number | null): string {
   return v.toFixed(0);
 }
 
+/** Sum that keeps "unknown" (null) distinct from a measured 0: null only when every value is null. */
+function sumKnown(values: Array<number | null>): number | null {
+  let out: number | null = null;
+  for (const v of values) if (v !== null) out = (out ?? 0) + v;
+  return out;
+}
+
 // Source badge styling
 const SOURCE_STYLE: Record<string, string> = {
   main:      "text-indigo-300 bg-indigo-500/10 border-indigo-500/20",
@@ -86,14 +93,14 @@ function ModelOnlyBreakdown({
   open: boolean;
   setOpen: Dispatch<SetStateAction<boolean>>;
 }) {
-  const byModel = new Map<string, { cost: number; tin: number; tout: number; calls: number }>();
+  const byModel = new Map<string, { cost: number; tin: number | null; tout: number | null; calls: number | null }>();
   for (const r of rows) {
     const key = r.model ?? "unknown model";
-    const e = byModel.get(key) ?? { cost: 0, tin: 0, tout: 0, calls: 0 };
+    const e = byModel.get(key) ?? { cost: 0, tin: null, tout: null, calls: null };
     e.cost += r.cost_usd ?? 0;
-    e.tin += r.tokens_in ?? 0;
-    e.tout += r.tokens_out ?? 0;
-    e.calls += r.calls ?? 0;
+    e.tin = sumKnown([e.tin, r.tokens_in]);
+    e.tout = sumKnown([e.tout, r.tokens_out]);
+    e.calls = sumKnown([e.calls, r.calls]);
     byModel.set(key, e);
   }
   const models = Array.from(byModel.entries()).sort((a, b) => b[1].cost - a[1].cost);
@@ -301,13 +308,13 @@ export function CostBreakdown({ data }: CostBreakdownProps) {
                 <LegacyCost>{fmtCost(sourceTotalCost)}</LegacyCost>
               </span>
               <span className="text-right text-xs text-zinc-600 tabular-nums">
-                {fmtTokens(rows.reduce((s, r) => s + (r.tokens_in ?? 0), 0))}
+                {fmtTokens(sumKnown(rows.map((r) => r.tokens_in)))}
               </span>
               <span className="text-right text-xs text-zinc-600 tabular-nums">
-                {fmtTokens(rows.reduce((s, r) => s + (r.tokens_out ?? 0), 0))}
+                {fmtTokens(sumKnown(rows.map((r) => r.tokens_out)))}
               </span>
               <span className="text-right text-xs text-zinc-600 tabular-nums">
-                {fmtCount(rows.reduce((s, r) => s + (r.calls ?? 0), 0))}
+                {fmtCount(sumKnown(rows.map((r) => r.calls)))}
               </span>
             </div>
 

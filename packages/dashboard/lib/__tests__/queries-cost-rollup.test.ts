@@ -41,6 +41,8 @@ const {
   getProjectModelRollup,
   getSessionOwnerCostRollup,
   getSessionHasNativeCost,
+  getSessionCostBreakdown,
+  getSessionSkillCost,
 } = await import("../queries-cost-rollup");
 
 // ─── Test helpers ─────────────────────────────────────────────────────────────
@@ -1101,5 +1103,80 @@ describe("rollupCost — inclusive mode: multiple owner_buckets (EC-2 additional
     const tp = rows.find((r) => r.ownerBucket === "3P");
     expect(tk?.costUsd).toBeCloseTo(1.0, 6);
     expect(tp?.costUsd).toBeCloseTo(0.2, 6);
+  });
+});
+
+// ─── getSessionCostBreakdown (#296: tokens 0/0, "44 calls vs 77 turns") ───────
+
+describe("getSessionCostBreakdown", () => {
+  beforeEach(() => mockExecute.mockReset());
+
+  function rawSqlOf(node: unknown): string {
+    if (typeof node === "string") return node;
+    if (!node || typeof node !== "object") return "";
+    const obj = node as Record<string, unknown>;
+    if (Array.isArray(obj["value"])) return (obj["value"] as unknown[]).map(rawSqlOf).join("");
+    if (Array.isArray(obj["queryChunks"])) return (obj["queryChunks"] as unknown[]).map(rawSqlOf).join("");
+    return "";
+  }
+
+  it("returns null for a non-claude-code session", async () => {
+    mockExecute.mockResolvedValueOnce({ rows: [{ service_name: "codex" }] });
+    expect(await getSessionCostBreakdown("s1")).toBeNull();
+  });
+
+  it("reads tokens from claude_code.token.usage by its type attribute, and calls from api_request events", async () => {
+    mockExecute.mockResolvedValueOnce({ rows: [{ service_name: "claude-code" }] });
+    mockExecute.mockResolvedValueOnce({ rows: [
+      { query_source: "main", model: "claude-sonnet-5-5", cost_usd: "1.1667", tokens_in: "70", tokens_out: "30473", calls: 36 },
+      { query_source: "subagent", model: "claude-haiku-5-5", cost_usd: "0.0886", tokens_in: "82", tokens_out: "91562", calls: null },
+    ] });
+    const out = await getSessionCostBreakdown("s1");
+    const q = rawSqlOf(mockExecute.mock.calls[1]?.[0]);
+    // The only token metric Claude Code exports, split by attributes.type.
+    expect(q).toContain("metric_name = 'claude_code.token.usage' AND attributes->>'type' = 'input'");
+    expect(q).toContain("metric_name = 'claude_code.token.usage' AND attributes->>'type' = 'output'");
+    expect(q).not.toMatch(/LIKE '%input%'/);
+    // Calls are API requests, not cost-metric export datapoints.
+    expect(q).toContain("event_name = 'api_request'");
+    expect(q).not.toMatch(/COUNT\(\*\) FILTER \(WHERE metric_name = 'claude_code\.cost\.usage'\)/);
+    expect(out).toEqual({
+      service_name: "claude-code",
+      rows: [
+        { query_source: "main", model: "claude-sonnet-5-5", cost_usd: 1.1667, tokens_in: 70, tokens_out: 30473, calls: 36 },
+        // No api_request events (logs exporter off): unknown, never 0.
+        { query_source: "subagent", model: "claude-haiku-5-5", cost_usd: 0.0886, tokens_in: 82, tokens_out: 91562, calls: null },
+      ],
+    });
+  });
+});
+
+// ─── getSessionSkillCost: watcher skill markers (#296, review N1) ─────────────
+
+describe("getSessionSkillCost — watcher markers", () => {
+  beforeEach(() => mockExecute.mockReset());
+
+  function rawSqlOf(node: unknown): string {
+    if (typeof node === "string") return node;
+    if (!node || typeof node !== "object") return "";
+    const obj = node as Record<string, unknown>;
+    if (Array.isArray(obj["value"])) return (obj["value"] as unknown[]).map(rawSqlOf).join("");
+    if (Array.isArray(obj["queryChunks"])) return (obj["queryChunks"] as unknown[]).map(rawSqlOf).join("");
+    return "";
+  }
+
+  it("reads slash-command prompts and Skill calls, never Claude Code's local commands", async () => {
+    mockExecute.mockResolvedValueOnce({ rows: [
+      { skill: "prime:qa", model: "claude-sonnet-5-5", datapoints: 1, cost_usd: "0.20" },
+      { skill: "(no skill)", model: "claude-sonnet-5-5", datapoints: 1, cost_usd: "0.01" },
+    ] });
+    const out = await getSessionSkillCost("s1");
+    const q = rawSqlOf(mockExecute.mock.calls[0]?.[0]);
+    expect(q).toContain("<command-name>/");
+    expect(q).toContain("s.name = 'Skill'");
+    for (const local of ["'model'", "'compact'", "'context'", "'clear'"]) expect(q).toContain(local);
+    expect(q).toMatch(/NOT IN \(/);
+    // Namespaced watcher names read like hook names.
+    expect(out.rows.map((r) => r.skill)).toEqual(["qa", "(no skill)"]);
   });
 });

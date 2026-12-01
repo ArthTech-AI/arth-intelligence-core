@@ -375,6 +375,9 @@ export type { CloudFindingsRow } from "./state/schema.js";
 // OTLP ingest helpers (used by the dashboard's cloud-OTLP route — persists to
 // Hub tables AND drives the live cloud run).
 export { normalizeOtlpBody } from "./ingestion/otlp-normalize.js";
+// Session-watcher transcript → OTLP mapping (used by dashboard tests to replay real transcripts).
+export { mapJsonlToOtlp } from "./session-watcher/jsonl-mapper.js";
+export type { JsonlEntry } from "./session-watcher/jsonl-mapper.js";
 export type { NormalizeResult } from "./ingestion/otlp-normalize.js";
 export { persistNormalized } from "./ingestion/persist.js";
 export { persistOtlpMetrics } from "./ingestion/persist-metrics.js";
@@ -438,10 +441,11 @@ export { getMemoryAbCut } from "./memory/ab-cut.js";
 export type { MemoryAbCut, MemoryAbArm } from "./memory/ab-cut.js";
 
 // ─── Run Explorer (per-turn model/cost/routing read model) ───────────────────
-export { buildRunTimeline, buildTimelineFromTranscripts, sessionExists, LIVE_WINDOW_MS } from "./run-explorer/read-model.js";
+export { buildRunTimeline, buildTimelineFromTranscripts, sessionExists, LIVE_WINDOW_MS, priceExtractedTurn, listPriceUsd } from "./run-explorer/read-model.js";
+export { loadTurnFactsForSessions } from "./run-explorer/turn-facts.js";
 export type { RunTimelineOpts, TimelineInput } from "./run-explorer/read-model.js";
 export { resolveProxyLogPath } from "./run-explorer/proxy-log.js";
-export { findSessionTranscripts, findLatestSessionId, TranscriptReadError } from "./run-explorer/transcript-files.js";
+export { findSessionTranscripts, findLatestSessionId, TranscriptReadError, watcherProjectsDir, timelineProjectsDir } from "./run-explorer/transcript-files.js";
 export type { RunTimeline, TurnRow, RoutingReason, CostValue, SessionError } from "./run-explorer/types.js";
 
 // ─── Run Explorer: OTLP logs ingest ──────────────────────────────────────────

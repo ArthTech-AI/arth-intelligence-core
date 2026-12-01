@@ -203,7 +203,7 @@ export function SessionTreeRow({ session }: SessionTreeRowProps) {
           return (
             <Fragment key={`${session.sessionId}-seg-${seg.segmentIdx}`}>
               {gapMs !== null && <IdleGapDivider gapMs={gapMs} />}
-              <SegmentRow segment={seg} totalSegments={session.totalSegments} />
+              <SegmentRow segment={seg} totalSegments={session.totalSegments} sessionLive={isLive} />
             </Fragment>
           );
         })}

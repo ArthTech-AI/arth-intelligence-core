@@ -40,13 +40,14 @@ function BoundaryBadge({ reason }: { reason: string }) {
   );
 }
 
-// ─── Open/ended lifecycle indicator (server-safe: no Date.now() needed) ────────
+// ─── Live indicator ────────────────────────────────────────────────────────────
+// An open segment is only "Live" while its session is live by the Hub's rule
+// (open AND a span within the last 2 minutes, computed by SessionTreeRow and
+// passed in). Without the window, a session whose SessionEnd never closed the
+// segment read "Live" until the 12-minute idle reconciler ran (#296).
 
-function LifecycleIndicator({ segment }: { segment: SegmentWithTraces }) {
-  if (segment.endedAt !== null) return null;
-  // Segment is open — show live indicator (server render can't compute
-  // live vs idle without Date.now(), so we show a neutral "open" badge;
-  // the client auto-refresh will update the parent page with fresh data)
+function LifecycleIndicator({ segment, sessionLive }: { segment: SegmentWithTraces; sessionLive: boolean }) {
+  if (segment.endedAt !== null || !sessionLive) return null;
   return (
     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm border bg-emerald-500/10 border-emerald-500/20 text-emerald-400">
       <span className="relative inline-block h-1.5 w-1.5" aria-hidden="true">
@@ -78,9 +79,11 @@ function TraceChip({ traceId }: { traceId: string }) {
 export interface SegmentRowProps {
   segment: SegmentWithTraces;
   totalSegments: number;
+  /** The owning session is live by the Hub's 2-minute rule (SessionTreeRow). */
+  sessionLive?: boolean;
 }
 
-export function SegmentRow({ segment, totalSegments }: SegmentRowProps) {
+export function SegmentRow({ segment, totalSegments, sessionLive = false }: SegmentRowProps) {
   return (
     <div
       className="px-4 py-2.5 border-b border-zinc-800/40 last:border-0 bg-zinc-900/40"
@@ -104,7 +107,7 @@ export function SegmentRow({ segment, totalSegments }: SegmentRowProps) {
           )}
         </div>
 
-        <LifecycleIndicator segment={segment} />
+        <LifecycleIndicator segment={segment} sessionLive={sessionLive} />
         <BoundaryBadge reason={segment.boundaryReason} />
 
         {segment.manualOverride && (

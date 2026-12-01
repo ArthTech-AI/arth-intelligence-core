@@ -49,10 +49,6 @@ function fmtTokens(v: number | null | undefined): string {
   return v.toFixed(0);
 }
 
-function fmtCount(v: number): string {
-  return v.toFixed(0);
-}
-
 /** Title-case a model tier string for display. e.g. "opus" → "Opus" */
 function formatModelTier(tier: string | null): string {
   if (!tier) return "Unknown";
@@ -308,7 +304,6 @@ export function OwnerCostCrosstab({
     ownerTotals,
     modelTotals,
     grandTotalCostUsd,
-    grandTotalFactCount,
     mixedRegistry,
     registryVersions,
     hasUnattributed,
@@ -472,12 +467,10 @@ export function OwnerCostCrosstab({
           >
             {/* Row content */}
             <div className={`grid ${gridCols} gap-0 px-4 py-2 items-center`}>
-              {/* Owner badge + turn count + correlated annotation */}
+              {/* Owner badge. No count: factCount is cost rows or DAG work units,
+                  never turns, so labelling it "turns" was wrong (#296). */}
               <div className="flex items-center gap-2 flex-wrap">
                 <OwnerBadge bucket={ownerRow.ownerBucket} />
-                <span className="text-[9px] text-zinc-600 tabular-nums">
-                  {fmtCount(ownerRow.factCount)} turn{ownerRow.factCount !== 1 ? "s" : ""}
-                </span>
               </div>
 
               {/* Per-model cells */}
@@ -490,7 +483,7 @@ export function OwnerCostCrosstab({
                     className="text-right"
                     title={
                       hasData
-                        ? `${fullLabel} · ${formatModelTier(tier)}: ${cell.factCount} turn${cell.factCount !== 1 ? "s" : ""}`
+                        ? `${fullLabel} · ${formatModelTier(tier)}`
                         : undefined
                     }
                   >
@@ -527,7 +520,7 @@ export function OwnerCostCrosstab({
         aria-label="Column totals"
       >
         <span className="text-[9px] text-zinc-500 uppercase tracking-widest self-center">
-          Total ({fmtCount(grandTotalFactCount)} turns)
+          Total
         </span>
         {modelColumns.map((tier) => {
           const modelTotal = modelTotals.find((m) => m.modelTier === tier);

@@ -22,6 +22,7 @@
 import "server-only";
 
 import { sql } from "drizzle-orm";
+import { canonicalSkillName, CC_LOCAL_COMMANDS } from "@arth/shared";
 import { traces, turnCostFacts } from "./traces-schema";
 import { getDb } from "./db";
 import type { EngineDb } from "./db";
@@ -431,6 +432,29 @@ export interface SkillCostAttribution {
   totalUsd: number;
 }
 
+/**
+ * The skill a span marks as active, for metric→skill correlation. Hook spans
+ * carry spans.skill_name (minus the lifecycle/bookkeeping names classify-owner
+ * stamps onto synthesized spans). Session-watcher spans carry none (#296), so a
+ * skill starts at a slash-command prompt or a `Skill` tool call, exactly as the
+ * DAG walk reads them (lib/agent-dag/node-helpers.ts watcherSkillMarker),
+ * minus Claude Code's local commands (/model, /compact …, CC_LOCAL_COMMANDS).
+ * Constant SQL text, no user input.
+ */
+const SLASH_SQL = `substring(s.attributes->>'user.prompt_teaser' from '<command-name>/([^<[:space:]]+)</command-name>')`;
+const LOCAL_COMMANDS_SQL = [...CC_LOCAL_COMMANDS].map((c) => `'${c.replace(/'/g, "''")}'`).join(", ");
+const SKILL_MARKER_SQL = sql.raw(`CASE
+  WHEN s.skill_name IS NOT NULL
+   AND s.skill_name NOT IN ('assistant.message','user.prompt','user.answer',
+                            'session.start','session.response','session.end')
+    THEN s.skill_name
+  WHEN t.tool = 'claude-code-jsonl-synth' AND s.name = 'Skill'
+    THEN s.attributes->>'skill_name'
+  WHEN t.tool = 'claude-code-jsonl-synth' AND s.name = 'user.prompt'
+   AND ${SLASH_SQL} NOT IN (${LOCAL_COMMANDS_SQL})
+    THEN ${SLASH_SQL}
+END`);
+
 export async function getSessionSkillCost(
   sessionId: string,
   dbOverride?: EngineDb,
@@ -447,14 +471,9 @@ export async function getSessionSkillCost(
       )
       SELECT
         COALESCE((
-          SELECT s.skill_name FROM spans s JOIN traces t ON t.trace_id = s.trace_id
+          SELECT ${SKILL_MARKER_SQL} FROM spans s JOIN traces t ON t.trace_id = s.trace_id
           WHERE t.session_id = ${sessionId}
-            AND s.skill_name IS NOT NULL
-            -- Exclude lifecycle/bookkeeping names that classify-owner stamps onto
-            -- synthesized spans (assistant.message turns, user prompts) — they're
-            -- not skills; correlate cost to the REAL active skill instead.
-            AND s.skill_name NOT IN ('assistant.message','user.prompt','user.answer',
-                                     'session.start','session.response','session.end')
+            AND ${SKILL_MARKER_SQL} IS NOT NULL
             AND s.start_ns <= cp.ts
           ORDER BY s.start_ns DESC, s.span_id DESC LIMIT 1
         ), '(no skill)') AS skill,
@@ -470,7 +489,8 @@ export async function getSessionSkillCost(
       skill: string; model: string | null; datapoints: number | string; cost_usd: number | string;
     }>);
     const rows: SkillCostRow[] = raw.map((r) => ({
-      skill: r.skill,
+      // Watcher markers are namespaced ("prime:calibrate"); show the bare name like hook spans.
+      skill: r.skill === "(no skill)" ? r.skill : (canonicalSkillName(r.skill) ?? r.skill),
       model: r.model,
       datapoints: Number(r.datapoints),
       costUsd: Number(r.cost_usd),
@@ -1209,3 +1229,86 @@ export async function getSessionUnpricedModels(sessionId: string, db?: EngineDb)
   return (((result as { rows?: unknown[] }).rows ?? (result as unknown[])) as Row[]).map((r) => r.model);
 }
 
+// ─── Cost by model / source (SC-6 / SC-9) ────────────────────────────────────
+
+const rowsOf = <T>(res: unknown): T[] =>
+  ((res as { rows?: unknown[] }).rows ?? (res as unknown[])) as T[];
+
+export interface CostBreakdownRow {
+  query_source: string;
+  model: string | null;
+  cost_usd: number | null;
+  tokens_in: number | null;
+  tokens_out: number | null;
+  /** API requests (api_request log events); null when the OTEL logs exporter is off. */
+  calls: number | null;
+}
+
+/**
+ * Native-metric cost by (query_source, model) for a claude-code session; null
+ * for any other service. #296 root causes, both fixed here:
+ *  - tokens: Claude Code exports ONE token metric, `claude_code.token.usage`,
+ *    split by the `type` attribute (input | output | cacheRead | cacheCreation).
+ *    Matching metric names on '%input%' / '%output%' never matched → 0/0.
+ *  - calls: COUNT of `claude_code.cost.usage` datapoints is the number of metric
+ *    EXPORTS (one per interval per model), not API calls (44 vs 77 turns). Calls
+ *    are now the session's `api_request` log events; unknown (null) without logs.
+ */
+export async function getSessionCostBreakdown(
+  sessionId: string,
+  dbOverride?: EngineDb,
+): Promise<{ service_name: string; rows: CostBreakdownRow[] } | null> {
+  try {
+    const db = dbOverride ?? getDb();
+    const svc = rowsOf<{ service_name: string | null }>(await db.execute(sql`
+      SELECT service_name FROM metrics
+      WHERE session_id_attr = ${sessionId} AND service_name IS NOT NULL
+      LIMIT 1
+    `));
+    if (svc[0]?.service_name !== "claude-code") return null;
+
+    const raw = rowsOf<{
+      query_source: string | null; model: string | null;
+      cost_usd: number | string | null; tokens_in: number | string | null; tokens_out: number | string | null;
+      calls: number | string | null;
+    }>(await db.execute(sql`
+      WITH m AS (
+        SELECT COALESCE(attributes->>'query_source', 'unknown') AS query_source,
+               model,
+               SUM(COALESCE(value_double, value_int::float8)) FILTER (WHERE metric_name = 'claude_code.cost.usage') AS cost_usd,
+               SUM(COALESCE(value_double, value_int::float8)) FILTER (WHERE metric_name = 'claude_code.token.usage' AND attributes->>'type' = 'input') AS tokens_in,
+               SUM(COALESCE(value_double, value_int::float8)) FILTER (WHERE metric_name = 'claude_code.token.usage' AND attributes->>'type' = 'output') AS tokens_out
+        FROM metrics
+        WHERE session_id_attr = ${sessionId} AND service_name = 'claude-code'
+        GROUP BY 1, 2
+      ),
+      c AS (
+        SELECT COALESCE(attributes->>'query_source', 'unknown') AS query_source,
+               model,
+               COUNT(*)::int AS calls
+        FROM otel_log_events
+        WHERE session_id = ${sessionId} AND event_name = 'api_request'
+        GROUP BY 1, 2
+      )
+      SELECT m.query_source, m.model, m.cost_usd, m.tokens_in, m.tokens_out, c.calls
+      FROM m
+      LEFT JOIN c ON c.query_source = m.query_source AND c.model IS NOT DISTINCT FROM m.model
+      ORDER BY m.cost_usd DESC NULLS LAST
+      LIMIT 50
+    `));
+    const num = (v: number | string | null): number | null => (v === null ? null : Number(v));
+    return {
+      service_name: "claude-code",
+      rows: raw.map((r) => ({
+        query_source: r.query_source || "unknown",
+        model: r.model,
+        cost_usd: num(r.cost_usd),
+        tokens_in: num(r.tokens_in),
+        tokens_out: num(r.tokens_out),
+        calls: num(r.calls),
+      })),
+    };
+  } catch {
+    return null;
+  }
+}

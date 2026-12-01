@@ -317,3 +317,15 @@ describe("OwnerCostCrosstab — includes OwnerCostNarrative", () => {
     expect(narrative.textContent).toContain("Toolkit");
   });
 });
+
+// ─── #296: factCount is not a turn count ─────────────────────────────────────
+
+describe("OwnerCostCrosstab — no 'turns' label on row counts (#296)", () => {
+  it("never labels cost-row / work-unit counts as turns", () => {
+    // A 77-turn session rendered "1 turn" per owner and "TOTAL (2 TURNS)":
+    // factCount counts cost rows (or DAG work units), not turns.
+    const rollup = makeRollup([makeOwnerRow("TK", 1.0), makeOwnerRow("DC", 0.26)]);
+    const { container } = render(<OwnerCostCrosstab rollup={rollup} initialOpen />);
+    expect(container.textContent).not.toMatch(/\bturns?\b/i);
+  });
+});

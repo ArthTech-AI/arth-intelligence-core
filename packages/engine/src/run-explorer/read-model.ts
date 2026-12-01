@@ -35,6 +35,40 @@ import {
 } from "./proxy-log.js";
 import type { RunTimeline, TurnRow } from "./types.js";
 
+/**
+ * List price of one turn by exact model id. The ONE pricing behind the session
+ * headline (timeline total), the Hub cost column and sessions_v1.total_cost, so
+ * every surface shows the same rate-card number (#296).
+ */
+export function priceExtractedTurn(e: ExtractedTurn): ReturnType<typeof priceTurn> {
+  return priceTurn(e.model, {
+    input: e.input,
+    cacheRead: e.cacheRead,
+    cacheCreation: e.cacheCreation,
+    cacheWrite5m: e.cacheWrite5m,
+    cacheWrite1h: e.cacheWrite1h,
+    output: e.output,
+  }, {
+    fast: e.speed === "fast",
+    cacheCreationMissing: e.cacheCreationMissing,
+    cacheReadMissing: e.cacheReadMissing,
+  });
+}
+
+/**
+ * USD of a set of turns, summed exactly as the timeline headline sums them.
+ * No turns is a measured $0; turns that are all unpriced (unregistered model)
+ * are null, never a guessed price. Partially priced sets sum the priced turns,
+ * as the headline does.
+ */
+export function listPriceUsd(turns: readonly ExtractedTurn[]): number | null {
+  const { total } = sumCostValues(turns.map((t) => priceExtractedTurn(t).cost));
+  if (total.kind === "usd") return total.usd;
+  if (total.kind === "local0") return 0;
+  if (total.kind === "na" && total.reason === "no_turns") return 0;
+  return null;
+}
+
 /** A session counts as live when its newest transcript was written within this window. */
 export const LIVE_WINDOW_MS = 120_000;
 
@@ -234,18 +268,7 @@ export function buildTimelineFromTranscripts(input: TimelineInput): RunTimeline 
   };
 
   const rows: TurnRow[] = extracted.map((e, i) => {
-    const priced = priceTurn(e.model, {
-      input: e.input,
-      cacheRead: e.cacheRead,
-      cacheCreation: e.cacheCreation,
-      cacheWrite5m: e.cacheWrite5m,
-      cacheWrite1h: e.cacheWrite1h,
-      output: e.output,
-    }, {
-      fast: e.speed === "fast",
-      cacheCreationMissing: e.cacheCreationMissing,
-      cacheReadMissing: e.cacheReadMissing,
-    });
+    const priced = priceExtractedTurn(e);
     const denom = e.input + e.cacheRead + e.cacheCreation;
     return {
       index: i + 1,

@@ -1,4 +1,4 @@
-import { buildRunTimeline, resolveProxyLogPath, TranscriptReadError } from "@arth/engine";
+import { buildRunTimeline, resolveProxyLogPath, TranscriptReadError, timelineProjectsDir } from "@arth/engine";
 import { getDb } from "@/lib/db";
 import { StateNotice } from "./state-notice";
 import { TurnTimeline } from "./turn-timeline";
@@ -27,6 +27,8 @@ export async function TurnTimelineSection({ sessionId }: { sessionId: string }) 
   try {
     const timeline = await buildRunTimeline(getDb(), sessionId, {
       proxyLogPath: resolveProxyLogPath(),
+      // The transcripts the engine's watcher reads, not /root in the container (#296).
+      projectsDir: timelineProjectsDir(),
     });
     return <TurnTimeline timeline={timeline} />;
   } catch (err) {

@@ -17,7 +17,7 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
-import { mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdir, writeFile, appendFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import postgres from "postgres";
@@ -28,6 +28,8 @@ import type { EngineDb } from "../../state/db.js";
 import { startSessionWatcher } from "../../session-watcher/watcher.js";
 import { persistNormalized } from "../../server.js";
 import { getTestDbUrl } from "../test-db-url.js";
+import { ingestTranscriptText, loadTurnFacts } from "../../run-explorer/turn-facts.js";
+import { listPriceUsd } from "../../run-explorer/read-model.js";
 
 const TEST_URL = getTestDbUrl();
 const RUN_ID = `wtest_${Date.now()}`;
@@ -54,7 +56,9 @@ afterEach(async () => {
   await client`DELETE FROM spans WHERE trace_id IN (SELECT trace_id FROM traces WHERE session_id LIKE ${RUN_ID + "%"})`;
   await client`DELETE FROM traces WHERE session_id LIKE ${RUN_ID + "%"}`;
   await client`DELETE FROM metrics WHERE session_id_attr LIKE ${RUN_ID + "%"}`;
+  await client`DELETE FROM turn_facts WHERE session_id LIKE ${RUN_ID + "%"}`;
   await client`DELETE FROM sessions_v1 WHERE id LIKE ${RUN_ID + "%"}`;
+  await client`DELETE FROM runs WHERE id LIKE ${RUN_ID + "%"}`;
   await client`DELETE FROM projects WHERE id LIKE ${RUN_ID + "%"}`;
 });
 
@@ -636,5 +640,129 @@ describe("Safety wrt toolkit", () => {
     expect(sessAfter[0].status).toBe("active");
     expect(sessAfter[0].started_at).toBe("2026-05-17T00:00:00Z");
     expect(sessAfter[0].ended_at).toBeNull();
+  });
+});
+
+// ─── #296: sessions_v1 total_cost / ended_at follow the session ──────────────
+
+describe("session-watcher sessions_v1 refresh (#296)", () => {
+  function pricedTurn(sessionId: string, cwd: string, uuid: string, ts: string, isSidechain = false): Record<string, unknown> {
+    return {
+      type: "assistant", sessionId, cwd, gitBranch: "main", timestamp: ts, uuid, parentUuid: null, isSidechain,
+      message: {
+        id: `msg_${uuid}`, role: "assistant", model: "claude-sonnet-5-5",
+        usage: { input_tokens: 1000, output_tokens: 2000, cache_read_input_tokens: 50000, cache_creation_input_tokens: 4000 },
+        content: [{ type: "text", text: "work" }],
+      },
+    };
+  }
+
+  it("widens started/ended across ticks and files and stores the rate-card total (was 0 / first scan forever)", async () => {
+    const sessionId = `${RUN_ID}_cost`;
+    const cwd = `/synthetic/${RUN_ID}_cost_proj`;
+    const enc = "-synthetic-RUNID_cost_proj";
+    // Tick 1: the main transcript holds only the first turn.
+    const main = await writeJsonl(tmpRoot, enc, sessionId, [pricedTurn(sessionId, cwd, `${sessionId}_u1`, "2026-12-01T18:10:46.000Z")]);
+    await runWatcherOnce(tmpRoot);
+    const [first] = await client`SELECT total_cost, started_at, ended_at FROM sessions_v1 WHERE id = ${sessionId}`;
+    expect(Number(first!.total_cost)).toBeGreaterThan(0);
+
+    // Tick 2: the session goes on (a later main turn) and a subagent file appears.
+    await appendFile(main, JSON.stringify(pricedTurn(sessionId, cwd, `${sessionId}_u2`, "2026-12-01T18:21:32.000Z")) + "\n", "utf8");
+    await writeSubagentJsonl(tmpRoot, enc, sessionId, "agent-a1", [
+      pricedTurn(sessionId, cwd, `${sessionId}_s1`, "2026-12-01T18:11:00.000Z", true),
+    ]);
+    await runWatcherOnce(tmpRoot);
+
+    const [row] = await client`SELECT total_cost, started_at, ended_at FROM sessions_v1 WHERE id = ${sessionId}`;
+    const expected = listPriceUsd(await loadTurnFacts(db, sessionId));
+    expect((await loadTurnFacts(db, sessionId)).length).toBe(3);
+    expect(Number(row!.total_cost)).toBeCloseTo(expected!, 10);
+    expect(Number(row!.total_cost)).toBeGreaterThan(Number(first!.total_cost));
+    expect(row!.started_at).toBe("2026-12-01T18:10:46.000Z");
+    expect(row!.ended_at).toBe("2026-12-01T18:21:32.000Z");
+  });
+
+  async function seedProject(projId: string, cwd: string): Promise<void> {
+    await client`
+      INSERT INTO projects (id, name, path, git_remote, config, created_at, updated_at)
+      VALUES (${projId}, ${projId}, ${cwd}, NULL, '{}', NOW()::text, NOW()::text)
+      ON CONFLICT (id) DO NOTHING
+    `;
+  }
+
+  it("(a) takes over a finished run-less row written by another writer (ingestion-worker shape)", async () => {
+    const sessionId = `${RUN_ID}_iw`;
+    const cwd = `/synthetic/${RUN_ID}_iw_proj`;
+    await seedProject(`${RUN_ID}_iw_proj`, cwd);
+    // lib/ingestion-worker.ts createSession: status 'completed', run_id NULL, its own cost/window.
+    await client`
+      INSERT INTO sessions_v1 (id, project_id, tool, status, started_at, ended_at, total_cost)
+      VALUES (${sessionId}, ${`${RUN_ID}_iw_proj`}, 'claude-code', 'completed',
+              '2026-12-01T18:12:00.000Z', '2026-12-01T18:13:00.000Z', 9.99)
+    `;
+    await writeJsonl(tmpRoot, "-synthetic-RUNID_iw_proj", sessionId, [
+      pricedTurn(sessionId, cwd, `${sessionId}_u1`, "2026-12-01T18:10:46.000Z"),
+      pricedTurn(sessionId, cwd, `${sessionId}_u2`, "2026-12-01T18:21:32.000Z"),
+    ]);
+    await runWatcherOnce(tmpRoot);
+    const [row] = await client`SELECT total_cost, started_at, ended_at, status FROM sessions_v1 WHERE id = ${sessionId}`;
+    expect(Number(row!.total_cost)).toBeCloseTo(listPriceUsd(await loadTurnFacts(db, sessionId))!, 10);
+    expect(row!.started_at).toBe("2026-12-01T18:10:46.000Z");
+    expect(row!.ended_at).toBe("2026-12-01T18:21:32.000Z");
+    expect(row!.status).toBe("completed");
+  });
+
+  it("(b) never touches an orchestrator row (run_id set), on the DO UPDATE path", async () => {
+    const sessionId = `${RUN_ID}_run`;
+    const projId = `${RUN_ID}_run_proj`;
+    const cwd = `/synthetic/${projId}`;
+    await seedProject(projId, cwd);
+    await client`
+      INSERT INTO runs (id, project_id, goal, status, created_at, updated_at)
+      VALUES (${`${RUN_ID}_runrow`}, ${projId}, 'g', 'completed', NOW(), NOW())
+    `;
+    await client`
+      INSERT INTO sessions_v1 (id, project_id, tool, status, started_at, ended_at, total_cost, run_id)
+      VALUES (${sessionId}, ${projId}, 'claude-code', 'completed',
+              '2026-12-01T18:12:00.000Z', '2026-12-01T18:13:00.000Z', 9.99, ${`${RUN_ID}_runrow`})
+    `;
+    await writeJsonl(tmpRoot, "-synthetic-RUNID_run_proj", sessionId, [
+      pricedTurn(sessionId, cwd, `${sessionId}_u1`, "2026-12-01T18:10:46.000Z"),
+      pricedTurn(sessionId, cwd, `${sessionId}_u2`, "2026-12-01T18:21:32.000Z"),
+    ]);
+    await runWatcherOnce(tmpRoot);
+    const [row] = await client`SELECT total_cost, started_at, ended_at FROM sessions_v1 WHERE id = ${sessionId}`;
+    expect(Number(row!.total_cost)).toBe(9.99);
+    expect(row!.started_at).toBe("2026-12-01T18:12:00.000Z");
+    expect(row!.ended_at).toBe("2026-12-01T18:13:00.000Z");
+  });
+
+  it("startup backfill repairs a frozen total and widens, never shortens, the window", async () => {
+    const sessionId = `${RUN_ID}_bf`;
+    const projId = `${RUN_ID}_bf_proj`;
+    const cwd = `/synthetic/${projId}`;
+    await seedProject(projId, cwd);
+    // A pre-#296 row: total frozen at 0, ended_at LATER than the last turn (must survive).
+    await client`
+      INSERT INTO sessions_v1 (id, project_id, tool, status, started_at, ended_at, total_cost)
+      VALUES (${sessionId}, ${projId}, 'claude-code', 'completed',
+              '2026-12-01T18:15:00.000Z', '2026-12-01T18:30:00.000Z', 0)
+    `;
+    // Facts only (no transcript under the watcher root), as after an earlier ingest.
+    const text = [
+      pricedTurn(sessionId, cwd, `${sessionId}_u1`, "2026-12-01T18:10:46.000Z"),
+      pricedTurn(sessionId, cwd, `${sessionId}_u2`, "2026-12-01T18:21:32.000Z"),
+    ].map((e) => JSON.stringify(e)).join("\n");
+    await ingestTranscriptText(db, sessionId, text);
+    const emptyRoot = join(tmpRoot, `empty-${RUN_ID}`);
+    await mkdir(emptyRoot, { recursive: true });
+    await runWatcherOnce(emptyRoot); // stop() awaits the startup backfills
+
+    const [row] = await client`SELECT total_cost, started_at, ended_at FROM sessions_v1 WHERE id = ${sessionId}`;
+    expect(Number(row!.total_cost)).toBeCloseTo(listPriceUsd(await loadTurnFacts(db, sessionId))!, 10);
+    expect(Number(row!.total_cost)).toBeGreaterThan(0);
+    expect(row!.started_at).toBe("2026-12-01T18:10:46.000Z"); // widened earlier
+    expect(row!.ended_at).toBe("2026-12-01T18:30:00.000Z");   // not shortened to 18:21:32
   });
 });

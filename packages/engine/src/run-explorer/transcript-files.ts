@@ -3,7 +3,7 @@
  * Read-only. Layout: <projectsDir>/<project-slug>/<sessionId>.jsonl plus
  * <projectsDir>/<project-slug>/<sessionId>/subagents/*.jsonl.
  */
-import { promises as fs } from "node:fs";
+import { existsSync, promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -14,8 +14,39 @@ export interface TranscriptFile {
   isSubagent: boolean;
 }
 
+/** The CLI's default: the user's own transcripts (the CLI runs on the host). */
 export function defaultProjectsDir(): string {
   return path.join(os.homedir(), ".claude", "projects");
+}
+
+/** Mount point of the host's ~/.claude/projects inside the Docker image. */
+export const CONTAINER_PROJECTS_DIR = "/host-claude-projects";
+
+/**
+ * The directory the engine's session-watcher reads (CLAUDE_PROJECTS_DIR, else the
+ * container mount). The dashboard runs in the same process environment and must
+ * read transcripts from the SAME place, or every session reports "transcript no
+ * longer on disk" (os.homedir() is /root in the container, #296).
+ */
+export function watcherProjectsDir(env: NodeJS.ProcessEnv = process.env): string {
+  const v = env.CLAUDE_PROJECTS_DIR;
+  return v !== undefined && v.trim() !== "" ? v : CONTAINER_PROJECTS_DIR;
+}
+
+/**
+ * Where the dashboard reads transcripts for the Turns timeline: the watcher's
+ * directory, except on a host run (`pnpm dev`) with CLAUDE_PROJECTS_DIR unset and
+ * no container mount, where it is the user's own ~/.claude/projects. The engine's
+ * watcher keeps watcherProjectsDir() unchanged, so a host dev run does not start
+ * ingesting the developer's real transcripts.
+ */
+export function timelineProjectsDir(
+  env: NodeJS.ProcessEnv = process.env,
+  exists: (p: string) => boolean = existsSync,
+): string {
+  const explicit = env.CLAUDE_PROJECTS_DIR;
+  if (explicit !== undefined && explicit.trim() !== "") return explicit;
+  return exists(CONTAINER_PROJECTS_DIR) ? CONTAINER_PROJECTS_DIR : defaultProjectsDir();
 }
 
 export const SESSION_ID = /^[A-Za-z0-9_-]+$/;

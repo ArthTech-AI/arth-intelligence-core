@@ -24,8 +24,13 @@ import {
   bestTier,
   nodeStatusFromOutcome,
   makeNode,
+  inputField,
+  isWatcherAgentDispatch,
+  watcherSkillMarker,
+  WATCHER_SYNTH_TOOL,
   type WorkUnit,
 } from "./node-helpers";
+import { canonicalSkillName } from "@arth/shared";
 import { repricedFactCostSql } from "../reprice-facts";
 
 export async function getSessionAgentDag(sessionId: string): Promise<SessionAgentDag> {
@@ -90,11 +95,13 @@ export async function getSessionAgentDag(sessionId: string): Promise<SessionAgen
     startedAt: Date | null;
     endedAt: Date | null;
     lastSpanAt: Date | null;
+    tool: string | null;
   };
 
   const traceRows: TraceRow[] = await db
     .select({
       traceId: traces.traceId,
+      tool: traces.tool,
       model: traces.model,
       outcome: traces.outcome,
       costUsd: traces.costUsd,
@@ -190,7 +197,8 @@ export async function getSessionAgentDag(sessionId: string): Promise<SessionAgen
       taskSubject: spans.taskSubject,
       agentCostTier: spans.agentCostTier,
       toolName: sql<string | null>`${spans.attributes}->>'tool.name'`,
-      inputSummary: sql<string | null>`${spans.attributes}->>'tool.input_summary'`,
+      // Watcher spans store the (truncated) input as tool.input_preview.
+      inputSummary: sql<string | null>`COALESCE(${spans.attributes}->>'tool.input_summary', ${spans.attributes}->>'tool.input_preview')`,
       outputSummary: sql<string | null>`${spans.attributes}->>'tool.output_summary'`,
       durationMs: spans.durationMs,
       startNs: spans.startNs,
@@ -215,12 +223,40 @@ export async function getSessionAgentDag(sessionId: string): Promise<SessionAgen
       };
     }) as SpanData[];
 
+  // 3b. Watcher traces: the watcher inserts one transcript FILE at a time (subagent
+  // files often before the main file), so seq is file order, not time order. Walk
+  // them by start time (seq breaks ties: a turn before its own tool spans).
+  const watcherTraces = new Set(traceRows.filter((r) => r.tool === WATCHER_SYNTH_TOOL).map((r) => r.traceId));
+  if (watcherTraces.size > 0) {
+    const traceIdx = new Map(traceOrder.map((id, i) => [id, i]));
+    allSpans.sort((a, b) => {
+      const t = (traceIdx.get(a.traceId) ?? 0) - (traceIdx.get(b.traceId) ?? 0);
+      if (t !== 0 || !watcherTraces.has(a.traceId)) return t || a.seq - b.seq;
+      const d = Number(a.startNs ?? 0) - Number(b.startNs ?? 0);
+      return d !== 0 ? d : a.seq - b.seq;
+    });
+  }
+
   // 4. Walk spans to emit work units on identity transition
   const workUnits: WorkUnit[] = [];
   let current: WorkUnit | null = null;
   let globalUnitIdx = 0;
+  // Active skill of a watcher trace (raw namespaced name), see node-helpers.
+  let watcherSkill: string | null = null;
 
-  for (const span of allSpans) {
+  for (const rawSpan of allSpans) {
+    // Watcher spans: derive the identity the hook would have stamped (#296).
+    let span = rawSpan;
+    if (watcherTraces.has(rawSpan.traceId)) {
+      const marker = watcherSkillMarker(rawSpan);
+      if (marker) watcherSkill = marker;
+      if (isWatcherAgentDispatch(rawSpan)) {
+        // Claude Code's `Agent` tool is the hook's `Task`: same agent unit + child invocation.
+        span = { ...rawSpan, toolName: "Task", agentName: rawSpan.agentName ?? inputField(rawSpan.inputSummary, "subagent_type") };
+      } else if (!rawSpan.skillName && !rawSpan.agentName && watcherSkill) {
+        span = { ...rawSpan, skillName: canonicalSkillName(watcherSkill), rawSkillName: watcherSkill };
+      }
+    }
     const lifecycle = isLifecycleSpan(span.spanName, span.skillName, span.durationMs);
 
     const key = lifecycle && current
@@ -417,17 +453,12 @@ export async function getSessionAgentDag(sessionId: string): Promise<SessionAgen
       // NOTE: subagent's internal tool usage / files touched / sub-tasks are not available —
       // they live in a child trace tree not linked via parent_span_id.
       // (Needs parent_span_id propagation in the toolkit OTEL hook.)
-      const inParsed = parseInputSummary(span.inputSummary);
-      const subtype = inParsed
-        ? ((inParsed["subagent_type"] ?? inParsed["agent_type"]) as string | undefined ?? null)
-        : null;
+      // inputField: parses the JSON, or regex-reads a truncated watcher preview.
+      const subtype = inputField(span.inputSummary, "subagent_type") ?? inputField(span.inputSummary, "agent_type");
       if (subtype) {
-        const prompt = typeof inParsed?.["prompt"] === "string"
-          ? truncateWords(inParsed["prompt"], 200)
-          : null;
-        const description = typeof inParsed?.["description"] === "string"
-          ? inParsed["description"]
-          : null;
+        const promptText = inputField(span.inputSummary, "prompt");
+        const prompt = promptText !== null ? truncateWords(promptText, 200) : null;
+        const description = inputField(span.inputSummary, "description");
 
         // output_summary may be a JSON object with a "summary" key, or a plain string
         let outcome: string | null = null;
@@ -694,6 +725,16 @@ export async function getSessionAgentDag(sessionId: string): Promise<SessionAgen
   }
 
   if (allCostNotConfigured && traceRows.length > 0) totalCostUsd = null;
+
+  // Watcher facts were owner-classified before the walk knew the skill (spans had
+  // no skill_name → 'DC'). A watcher node the walk identifies as a skill is owned
+  // by its kind, as the native-cost path below does for every node (#296).
+  for (const n of nodes) {
+    if (!watcherTraces.has(n.traceId)) continue;
+    if (n.ownerBucket !== null && n.ownerBucket !== "DC") continue;
+    const ob = ownerBucketForKind(n.kind);
+    if (ob) n.ownerBucket = ob;
+  }
 
   // 7-post. Compute hierarchy fields (parentNodeId / childNodeIds / turnIdx) on alive nodes.
   //

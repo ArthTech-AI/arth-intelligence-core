@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { RATE_CARD_DATE, RATE_CARD_VERSION } from "@arth/shared";
 import type { EngineDb } from "../state/db.js";
 import { extractTurns } from "../run-explorer/extract-turns.js";
-import { findLatestSessionId } from "../run-explorer/transcript-files.js";
+import { defaultProjectsDir, findLatestSessionId, timelineProjectsDir, watcherProjectsDir } from "../run-explorer/transcript-files.js";
 import {
   buildRunTimeline,
   buildTimelineFromTranscripts,
@@ -604,5 +604,30 @@ describe("ATTACK-2 / ATTACK-8 / ATTACK-9: transcript discovery", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+// #296: the dashboard read transcripts from os.homedir()/.claude/projects (= /root in
+// the container) while the watcher read CLAUDE_PROJECTS_DIR, so every session said
+// "transcript no longer on disk". Both now resolve through watcherProjectsDir().
+describe("watcherProjectsDir", () => {
+  it("is CLAUDE_PROJECTS_DIR when set", () => {
+    expect(watcherProjectsDir({ CLAUDE_PROJECTS_DIR: "/mnt/projects" })).toBe("/mnt/projects");
+  });
+  it("defaults to the container mount, never the home directory", () => {
+    expect(watcherProjectsDir({})).toBe("/host-claude-projects");
+    expect(watcherProjectsDir({ CLAUDE_PROJECTS_DIR: "  " })).toBe("/host-claude-projects");
+  });
+});
+
+describe("timelineProjectsDir (dashboard read path)", () => {
+  it("follows CLAUDE_PROJECTS_DIR when set", () => {
+    expect(timelineProjectsDir({ CLAUDE_PROJECTS_DIR: "/mnt/p" }, () => false)).toBe("/mnt/p");
+  });
+  it("uses the container mount when it exists", () => {
+    expect(timelineProjectsDir({}, (p) => p === "/host-claude-projects")).toBe("/host-claude-projects");
+  });
+  it("falls back to ~/.claude/projects on a host run (pnpm dev) without the mount", () => {
+    expect(timelineProjectsDir({}, () => false)).toBe(defaultProjectsDir());
   });
 });

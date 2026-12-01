@@ -51,7 +51,8 @@ import {
 import { normalizeOtlpBody } from "../ingestion/otlp-normalize.js";
 import { canonicalProjectId, normalizeGitRemoteSlug } from "@arth/shared";
 import { flushPendingCostClassifications } from "../ingestion/persist.js";
-import { ingestRecords, backfillTurnFacts, TURN_FACTS_BACKFILL_DAYS } from "../run-explorer/turn-facts.js";
+import { ingestRecords, backfillTurnFacts, loadTurnFacts, TURN_FACTS_BACKFILL_DAYS } from "../run-explorer/turn-facts.js";
+import { listPriceUsd } from "../run-explorer/read-model.js";
 
 const DEFAULT_POLL_MS = 5_000;
 
@@ -268,15 +269,39 @@ interface SessionTimes {
   endedAt: string | null;
 }
 
+/**
+ * Insert or refresh the Hub-visible sessions_v1 row. The watcher ticks many
+ * times per session (each tick sees only the entries since the last offset, and
+ * subagent files arrive in any order), so on conflict the row is WIDENED:
+ * started_at only moves earlier, ended_at only later, and total_cost is replaced
+ * by the session's current rate-card total (`totalCost`), i.e. the Turns
+ * headline (#296: ON CONFLICT DO NOTHING froze total_cost at 0 and ended_at at
+ * the first scan).
+ *
+ * Refreshed: every finished, run-less row — status 'completed' AND run_id NULL.
+ * That is the watcher's own rows AND the dashboard ingestion-worker's
+ * (lib/ingestion-worker.ts, also 'completed' with no run). Taking those over is
+ * intended: both writers insert ON CONFLICT DO NOTHING, so before this fix the
+ * stored total depended on which one won the race, and only this total equals
+ * the headline the session page shows.
+ * Never touched: orchestrator rows (run_id set — RunRunner wins) and rows in any
+ * other state (e.g. a toolkit-created 'active' row).
+ * `totalCost` undefined = unknown, leave as is; null = unpriced model.
+ */
 async function upsertSessionRow(
   db: EngineDb,
   sessionId: string,
   projectId: string,
   times: SessionTimes,
+  totalCost?: number | null,
 ): Promise<void> {
   const nowIso = new Date().toISOString();
+  const set: Record<string, unknown> = {};
+  if (times.startedAt) set.startedAt = sql`LEAST(${sessionsTable.startedAt}, ${times.startedAt})`;
+  if (times.endedAt) set.endedAt = sql`GREATEST(COALESCE(${sessionsTable.endedAt}, ${times.endedAt}), ${times.endedAt})`;
+  if (totalCost !== undefined) set.totalCost = totalCost;
   try {
-    await db
+    const insert = db
       .insert(sessionsTable)
       .values({
         id: sessionId,
@@ -286,12 +311,70 @@ async function upsertSessionRow(
         pid: null,
         startedAt: times.startedAt ?? nowIso,
         endedAt: times.endedAt ?? nowIso,
-        totalCost: 0,
+        totalCost: totalCost === undefined ? 0 : totalCost,
         runId: null,
-      })
-      .onConflictDoNothing({ target: sessionsTable.id });
+      });
+    if (Object.keys(set).length === 0) {
+      await insert.onConflictDoNothing({ target: sessionsTable.id });
+    } else {
+      await insert.onConflictDoUpdate({
+        target: sessionsTable.id,
+        set,
+        where: sql`${sessionsTable.runId} IS NULL AND ${sessionsTable.status} = 'completed'`,
+      });
+    }
   } catch {
     // Non-fatal: span emission still proceeds without sessions_v1 row.
+  }
+}
+
+/** Rate-card total of the session's stored turns (the headline number); undefined when there are no facts yet or the read fails. */
+async function sessionListPrice(db: EngineDb, sessionId: string): Promise<number | null | undefined> {
+  try {
+    const turns = await loadTurnFacts(db, sessionId);
+    return turns.length === 0 ? undefined : listPriceUsd(turns);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * One-shot repair at startup for rows written before #296: total_cost was frozen
+ * at 0 and ended_at at the first scan. Re-derives total_cost and widens
+ * started_at/ended_at (never narrows them) from turn_facts, for the same rows
+ * upsertSessionRow refreshes. Newest sessions first. Idempotent. The watcher's
+ * first tick waits for it, so it can never overwrite a newer tick's total.
+ */
+async function backfillSessionTotalsFromFacts(db: EngineDb, log: (msg: string) => void): Promise<void> {
+  try {
+    const res = await db.execute<{ id: string; first_ts: string; last_ts: string }>(sql`
+      SELECT s.id,
+             to_char(MIN(tf.ts_first) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS first_ts,
+             to_char(MAX(tf.ts_last)  AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS last_ts
+      FROM sessions_v1 s
+      JOIN turn_facts tf ON tf.session_id = s.id
+      WHERE s.run_id IS NULL AND s.status = 'completed'
+      GROUP BY s.id
+      ORDER BY MAX(tf.ts_last) DESC, s.id
+      LIMIT 5000
+    `);
+    let updated = 0;
+    for (const row of Array.from(res)) {
+      const usd = await sessionListPrice(db, row.id);
+      if (usd === undefined) continue;
+      await db
+        .update(sessionsTable)
+        .set({
+          totalCost: usd,
+          startedAt: sql`LEAST(${sessionsTable.startedAt}, ${row.first_ts})`,
+          endedAt: sql`GREATEST(COALESCE(${sessionsTable.endedAt}, ${row.last_ts}), ${row.last_ts})`,
+        })
+        .where(sql`${sessionsTable.id} = ${row.id} AND ${sessionsTable.runId} IS NULL AND ${sessionsTable.status} = 'completed'`);
+      updated += 1;
+    }
+    if (updated > 0) log(`[watcher] backfill: refreshed total_cost/ended_at on ${updated} sessions from turn_facts`);
+  } catch (err) {
+    log(`[watcher] backfill session totals failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
@@ -757,7 +840,8 @@ async function tickFile(
     const projectId = await upsertProjectFromCwd(db, ctxCwd);
     if (projectId) {
       const times = deriveSessionTimes(entries);
-      await upsertSessionRow(db, sessionId, projectId, times);
+      // turn_facts were ingested above, so this is the session's total so far.
+      await upsertSessionRow(db, sessionId, projectId, times, await sessionListPrice(db, sessionId));
     }
   }
 
@@ -1293,6 +1377,12 @@ export function startSessionWatcher(
   // Tracked so stop() can await them — otherwise a stopped watcher leaves
   // backfill reconciles/updates racing whatever the caller does next
   // (test teardown deletes, another watcher's ticks — issue #229).
+  // Ticks write sessions_v1.total_cost too; the first one waits for this repair
+  // so a stale read here can never overwrite a newer tick's total.
+  const sessionTotalsReady = backfillTurnFacts(deps.db, opts.rootDir, TURN_FACTS_BACKFILL_DAYS, log)
+    .catch(() => {})
+    .then(() => backfillSessionTotalsFromFacts(deps.db, log))
+    .catch(() => {});
   const startupBackfills = Promise.allSettled([
     backfillOrphanedSkips(deps.db, log)
       .then(() => backfillToolkitOwnedCostOnly(deps.db, log))
@@ -1301,13 +1391,14 @@ export function startSessionWatcher(
     backfillStaleAgentTraces(deps.db, log).catch(() => {}),
     backfillEmptySessions(deps.db, log).catch(() => {}),
     backfillSubagentOffsetIds(deps.db, log).catch(() => {}),
-    backfillTurnFacts(deps.db, opts.rootDir, TURN_FACTS_BACKFILL_DAYS, log).catch(() => {}),
+    sessionTotalsReady,
     backfillWatcherOrphanSessions(deps.db, log)
       .catch(() => {})
       .then(() => backfillEmptyProjectIds(deps.db, log).catch(() => {})),
   ]);
 
   async function runOnce() {
+    await sessionTotalsReady;
     let filesProcessed = 0;
     let filesWithWork = 0; // only files that produced spans count toward the cap
     let spansEmitted = 0;

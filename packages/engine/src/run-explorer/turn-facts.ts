@@ -201,14 +201,10 @@ export async function turnFactsState(db: EngineDb, sessionId: string): Promise<S
   return { count: row ? row.count : 0, lastIngestedAt: row && row.last ? new Date(row.last) : null };
 }
 
-/** Persisted turns for a session in transcript order, as extractor shapes (lossless: speed and missing-field flags are stored). */
-export async function loadTurnFacts(db: EngineDb, sessionId: string): Promise<ExtractedTurn[]> {
-  const rows = await db
-    .select()
-    .from(turnFacts)
-    .where(eq(turnFacts.sessionId, sessionId))
-    .orderBy(asc(turnFacts.tsFirst), asc(turnFacts.id));
-  return rows.map((r) => ({
+type TurnFactDbRow = typeof turnFacts.$inferSelect;
+
+function factRowToTurn(r: TurnFactDbRow): ExtractedTurn {
+  return {
     messageId: r.messageId,
     requestId: r.requestId,
     tsFirst: r.tsFirst.toISOString(),
@@ -227,7 +223,36 @@ export async function loadTurnFacts(db: EngineDb, sessionId: string): Promise<Ex
     speed: r.speed,
     routingLine: r.routingLine,
     usageDisagree: r.usageDisagree,
-  }));
+  };
+}
+
+/** Persisted turns for a session in transcript order, as extractor shapes (lossless: speed and missing-field flags are stored). */
+export async function loadTurnFacts(db: EngineDb, sessionId: string): Promise<ExtractedTurn[]> {
+  const rows = await db
+    .select()
+    .from(turnFacts)
+    .where(eq(turnFacts.sessionId, sessionId))
+    .orderBy(asc(turnFacts.tsFirst), asc(turnFacts.id));
+  return rows.map(factRowToTurn);
+}
+
+/** loadTurnFacts for many sessions in one query per chunk; sessions without facts are absent from the map. */
+export async function loadTurnFactsForSessions(db: EngineDb, sessionIds: readonly string[]): Promise<Map<string, ExtractedTurn[]>> {
+  const out = new Map<string, ExtractedTurn[]>();
+  const ids = [...new Set(sessionIds)];
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const rows = await db
+      .select()
+      .from(turnFacts)
+      .where(inArray(turnFacts.sessionId, ids.slice(i, i + CHUNK)))
+      .orderBy(asc(turnFacts.tsFirst), asc(turnFacts.id));
+    for (const r of rows) {
+      const list = out.get(r.sessionId) ?? [];
+      list.push(factRowToTurn(r));
+      out.set(r.sessionId, list);
+    }
+  }
+  return out;
 }
 
 export interface IngestFile {

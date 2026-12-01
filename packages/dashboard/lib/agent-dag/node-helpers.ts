@@ -1,5 +1,5 @@
 import "server-only";
-import { canonicalSkillName, isToolkitSkill, isThirdPartySkill, isModelName } from "@arth/shared";
+import { canonicalSkillName, isToolkitSkill, isThirdPartySkill, isModelName, isCcLocalCommand } from "@arth/shared";
 import { inferPhase } from "../phase-map";
 import type { Phase } from "../phase-map";
 import type { NodeKind, NodeStatus, AgentNode, ToolBreakdownEntry, ConversationTurn, ChildAgentInvocation, PhaseSummary } from "./types";
@@ -215,6 +215,56 @@ export function pushConversationTurn(arr: ConversationTurn[], speaker: Conversat
 export function parseInputSummary(raw: string | null | undefined): Record<string, unknown> | null {
   if (!raw) return null;
   try { return JSON.parse(raw) as Record<string, unknown>; } catch { return null; }
+}
+
+/**
+ * One string field of a tool input summary. The session-watcher stores only the
+ * first 200 chars of the input (tool.input_preview), so the JSON is often cut
+ * mid-value: fall back to a regex over the leading fields.
+ */
+export function inputField(raw: string | null | undefined, key: string): string | null {
+  const parsed = parseInputSummary(raw);
+  const v = parsed?.[key];
+  if (typeof v === "string") return v;
+  if (!raw) return null;
+  const m = raw.match(new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`));
+  return m ? m[1].replace(/\\"/g, '"') : null;
+}
+
+// ─── Session-watcher spans (#296) ─────────────────────────────────────────────
+// Sessions without the toolkit hook are synthesized by the engine's watcher from
+// Claude Code transcripts (traces.tool = WATCHER_SYNTH_TOOL). Those spans carry
+// no skill_name/agent_name columns, so the walk derives them:
+//   - a sub-agent dispatch is a span named after the `Agent` tool (Claude Code's
+//     current name for `Task`), handled exactly like a hook `Task` span;
+//   - a skill starts at a slash-command prompt (<command-name>/x</command-name>,
+//     except Claude Code's local commands like /model or /compact) or a `Skill`
+//     tool call, and stays active until the next one (a mid-skill
+//     user reply does not end it, as in hook sessions).
+
+export const WATCHER_SYNTH_TOOL = "claude-code-jsonl-synth";
+
+/** A watcher span that dispatches a sub-agent (Claude Code's `Agent` tool). */
+export function isWatcherAgentDispatch(span: { spanName: string; toolName: string | null }): boolean {
+  return span.toolName === "Agent" && span.spanName === "Agent";
+}
+
+/** Raw (namespaced) skill a watcher span starts, or null. */
+export function watcherSkillMarker(span: {
+  spanName: string;
+  toolName: string | null;
+  skillName: string | null;
+  userPromptText: string | null;
+  inputSummary: string | null;
+}): string | null {
+  if (span.skillName) return null;
+  if (span.spanName === "user.prompt" && span.userPromptText) {
+    const m = span.userPromptText.match(/<command-name>\/([^<\s]+)<\/command-name>/);
+    // /model, /compact, /context … are Claude Code controls, not skills.
+    if (m && !isCcLocalCommand(m[1])) return m[1];
+  }
+  if (span.toolName === "Skill" && span.spanName === "Skill") return inputField(span.inputSummary, "skill");
+  return null;
 }
 
 export const FILE_TOOL_NAMES = new Set(["Read", "Edit", "Write", "Glob", "MultiEdit"]);

@@ -12,7 +12,12 @@ const { buildMock } = vi.hoisted(() => ({ buildMock: vi.fn() }));
 vi.mock("@/lib/db", () => ({ getDb: () => ({}) }));
 vi.mock("@arth/engine", () => {
   class TranscriptReadError extends Error {}
-  return { buildRunTimeline: buildMock, resolveProxyLogPath: () => "/log", TranscriptReadError };
+  return {
+    buildRunTimeline: buildMock,
+    resolveProxyLogPath: () => "/log",
+    timelineProjectsDir: () => "/host-claude-projects",
+    TranscriptReadError,
+  };
 });
 vi.mock("../turn-timeline", () => ({ TurnTimeline: () => null }));
 
@@ -36,7 +41,13 @@ describe("TurnTimelineSection error notice", () => {
   it("passes the resolved proxy log path to buildRunTimeline", async () => {
     buildMock.mockResolvedValueOnce({});
     await TurnTimelineSection({ sessionId: "s1" });
-    expect(buildMock).toHaveBeenCalledWith(expect.anything(), "s1", { proxyLogPath: "/log" });
+    expect(buildMock).toHaveBeenCalledWith(expect.anything(), "s1", { proxyLogPath: "/log", projectsDir: "/host-claude-projects" });
+  });
+
+  it("reads transcripts from the watcher's projects dir, not the dashboard's home dir (#296)", async () => {
+    buildMock.mockResolvedValueOnce({});
+    await TurnTimelineSection({ sessionId: "s1" });
+    expect(buildMock).toHaveBeenCalledWith(expect.anything(), "s1", expect.objectContaining({ projectsDir: "/host-claude-projects" }));
   });
 
   it("TranscriptReadError: fixed message with code, no path or fs text", async () => {

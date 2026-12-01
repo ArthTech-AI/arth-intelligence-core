@@ -125,11 +125,17 @@ export function composeSessionSummary(dag: SessionAgentDag): string {
   // ─── Lead phrase: how the session ran ──────────────────────────────────────
   let lead: string;
 
-  if (skills.length === 0 && totalChildren === 0) {
+  // Sub-agents dispatched outside any skill are top-level agent nodes.
+  const topLevelAgents = topLevel.filter((n) => n.kind === "agent").length;
+  const subAgents = totalChildren + topLevelAgents;
+
+  if (skills.length === 0 && subAgents === 0) {
     return `Conversation only — ${totalSpans(nodes)} spans, no skill or agent invoked.`;
   }
 
-  if (skills.length === 1) {
+  if (skills.length === 0) {
+    lead = `Conversation with ${subAgents} sub-agent${subAgents === 1 ? "" : "s"}`;
+  } else if (skills.length === 1) {
     const s = skills[0];
     const sub = s.childNodeIds.length > 0
       ? ` with ${s.childNodeIds.length} sub-agent${s.childNodeIds.length === 1 ? "" : "s"}`

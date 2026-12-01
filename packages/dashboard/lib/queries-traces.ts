@@ -2,7 +2,7 @@ import { eq, desc, inArray, or, sql, and, gt } from "drizzle-orm";
 import { traces, spans, sessionSegments } from "./traces-schema";
 import { parseTraceIdsCsv } from "./trace-ids";
 import { engineAuthHeaders } from "./engine-auth";
-import { projects } from "@arth/engine";
+import { projects, loadTurnFactsForSessions, priceExtractedTurn, listPriceUsd } from "@arth/engine";
 import { orchestrateUiEnabled } from "./orchestrate-flag";
 import type {
   TraceRow,
@@ -553,6 +553,24 @@ export async function getSessionsWithSegmentsAndTraces(
 
   const paginated = sessions.slice(offset, offset + limit);
 
+  // #296: the Hub cost is the session headline's number — the rate-card list
+  // price of the session's turn_facts (one row per message, the same pricing as
+  // the Turns timeline), not the legacy span/native-metric sum. Sessions with no
+  // turn_facts (non-Claude tools) keep the segment cost.
+  if (paginated.length > 0) {
+    try {
+      const facts = await loadTurnFactsForSessions(db, paginated.map((s) => s.sessionId));
+      for (const s of paginated) {
+        const turns = facts.get(s.sessionId);
+        if (!turns || turns.length === 0) continue;
+        applyListPrice(s, turns.map((t) => ({ tsFirst: t.tsFirst, usd: turnUsd(priceExtractedTurn(t).cost) })), listPriceUsd(turns));
+      }
+    } catch (err) {
+      // Keep the stored cost rather than fail the Hub; log so it is visible.
+      console.error("[hub] list-price lookup failed", err);
+    }
+  }
+
   // #97: batch-lookup run_id for orchestrate-sourced sessions in one query.
   // sessions_v1.run_id was populated by the runner's stamp helper (#80).
   // Skip entirely when the orchestrate UI flag is off — even if synthesized
@@ -798,4 +816,45 @@ export async function getTraceCost(traceId: string): Promise<TraceCost> {
   } catch {
     return zeroCost(traceId);
   }
+}
+
+// ─── Hub list price (#296) ────────────────────────────────────────────────────
+
+function turnUsd(cost: { kind: string; usd?: number }): number | null {
+  if (cost.kind === "usd") return cost.usd ?? null;
+  if (cost.kind === "local0") return 0;
+  return null;
+}
+
+/**
+ * Put a session's rate-card cost on its Hub row: each turn's price lands on the
+ * segment it started in (turns before the first segment start count to the
+ * first segment), and the session total is `totalUsd` (the headline number).
+ * A segment with no turns is $0; one whose turns are all unpriced is null.
+ */
+export function applyListPrice(
+  session: SessionWithSegmentsAndTraces,
+  turns: ReadonlyArray<{ tsFirst: string; usd: number | null }>,
+  totalUsd: number | null,
+): void {
+  const segs = session.segments;
+  if (segs.length === 0 || turns.length === 0) return;
+  const start = segs.map((seg) => new Date(seg.startedAt).getTime());
+  const usd: Array<number | null> = segs.map(() => 0);
+  const seen = segs.map(() => 0);
+  const priced = segs.map(() => 0);
+  for (const t of turns) {
+    const ts = new Date(t.tsFirst).getTime();
+    let idx = 0;
+    for (let i = 0; i < segs.length; i++) if (start[i]! <= ts) idx = i;
+    seen[idx]! += 1;
+    if (t.usd !== null) {
+      usd[idx] = (usd[idx] ?? 0) + t.usd;
+      priced[idx]! += 1;
+    }
+  }
+  segs.forEach((seg, i) => {
+    seg.costUsd = seen[i]! > 0 && priced[i] === 0 ? null : usd[i]!;
+  });
+  session.totalCostUsd = totalUsd;
 }

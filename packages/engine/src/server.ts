@@ -38,6 +38,7 @@ const HOST = process.env.ENGINE_HOST || "127.0.0.1";
 // ─── Upsert helpers (all writes in one transaction) ───────────────────────────
 
 import { persistNormalized } from "./ingestion/persist.js";
+import { watcherProjectsDir } from "./run-explorer/transcript-files.js";
 export { persistNormalized };
 
 // ─── App ──────────────────────────────────────────────────────────────────────
@@ -159,7 +160,7 @@ export function startServer(): void {
   // sessions the toolkit hook didn't cover. Mounted at CLAUDE_PROJECTS_DIR
   // (defaults to /host-claude-projects inside container). Gated by env so
   // unit tests / one-shot scripts can opt out.
-  const ccProjectsDir = process.env.CLAUDE_PROJECTS_DIR ?? "/host-claude-projects";
+  const ccProjectsDir = watcherProjectsDir();
   let watcher: { stop: () => Promise<void> } | null = null;
   if (process.env.DISABLE_SESSION_WATCHER !== "1") {
     import("./session-watcher/watcher.js")

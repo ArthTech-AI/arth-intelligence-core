@@ -179,11 +179,34 @@ describe("SessionTreeRow — open (live) session", () => {
       maxLastSpanAt: new Date(Date.now() - 10 * 60_000).toISOString(),
     });
     const { container } = render(<SessionTreeRow session={session} />);
-    // The session-summary Live badge must NOT render. (segment-row still
-    // shows Live for its own open state — that's intentional and tested
-    // separately; here we only assert the SESSION summary.)
+    // The session-summary Live badge must NOT render.
     const summary = container.querySelector("summary")!;
     expect(summary.textContent).not.toContain("Live");
+  });
+
+  it("does NOT show a segment-row Live badge once the session is past the 2-min window (#296)", () => {
+    // SessionEnd never closed the segment (endedAt null), last span 10 min ago:
+    // the segment row must agree with the Hub and not claim Live.
+    const openSeg = makeSeg({ segmentIdx: 1, endedAt: null });
+    const session = makeSession({
+      segments: [openSeg],
+      endedAt: null,
+      maxLastSpanAt: new Date(Date.now() - 10 * 60_000).toISOString(),
+    });
+    render(<SessionTreeRow session={session} />);
+    expect(screen.queryByText("Live")).not.toBeInTheDocument();
+  });
+
+  it("shows the segment-row Live badge while the session is live", () => {
+    const openSeg = makeSeg({ segmentIdx: 1, endedAt: null });
+    const session = makeSession({
+      segments: [openSeg],
+      endedAt: null,
+      maxLastSpanAt: new Date(Date.now() - 30_000).toISOString(),
+    });
+    const { container } = render(<SessionTreeRow session={session} />);
+    const row = container.querySelector('[data-testid="segment-row"]')!;
+    expect(row.textContent).toContain("Live");
   });
 
   it("does NOT show Live when maxLastSpanAt is null (no activity ever)", () => {
