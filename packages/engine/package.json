@@ -40,7 +40,7 @@
     "hono": "^4.12.14",
     "nanoid": "^5.0.0",
     "postgres": "^3.4.0",
-    "protobufjs": "^7.6.5"
+    "protobufjs": "^8.8.1"
   },
   "devDependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.2.138",
