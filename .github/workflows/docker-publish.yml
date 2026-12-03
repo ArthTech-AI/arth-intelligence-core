@@ -115,7 +115,7 @@ jobs:
       - name: Pull the base image
         run: docker pull node:22-alpine
       - name: Build core image (amd64, load only)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: core
