@@ -4,7 +4,7 @@
 #   docker build --target core .   the same image, named explicitly.
 
 # --- Shared toolchain ---
-FROM node:22-alpine AS base
+FROM node:25-alpine AS base
 RUN corepack enable && corepack prepare pnpm@10.30.2 --activate
 WORKDIR /app
 
@@ -32,7 +32,7 @@ RUN find packages -name '*.map' ! -type d ! -path '*/node_modules/*' -print -del
 RUN rm -rf packages/dashboard/.next/cache
 
 # --- Runtime ---
-FROM node:22-alpine AS runtime-base
+FROM node:25-alpine AS runtime-base
 
 # `zip` is invoked by /api/admin/export to bundle diagnostic JSON files.
 # Without it, exports fail with `/bin/sh: zip: not found` (exit 127).
